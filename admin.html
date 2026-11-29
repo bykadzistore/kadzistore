@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KADZI STORE Admin · V15.12.95</title>
+<title>KADZI STORE Admin · V15.13.02</title>
 <script src="https://telegram.org/js/telegram-web-app.js">
 </script>
 <style>
@@ -236,7 +236,7 @@ input,textarea,select{background:#0c0911!important;border:1px solid #ffffff2b!im
 <section id="sanctionsSection" class="hide">
  <div class="panel">
   <div class="number">Наказания пользователей</div>
-  <div class="muted">Выбери нарушение. KADZI сам предложит тип наказания и срок. Ты можешь изменить рекомендацию и подтвердить решение. Невыдача товара сама по себе не наказывается.</div>
+  <div class="muted">Выбери нарушение. KADZI сам предложит тип наказания и срок. Ты можешь изменить рекомендацию и подтвердить решение. Невыдача товара сама по себе не наказывается. Мат без адресного оскорбления также не наказывается; подозрительные случаи из очереди требуют ручной проверки.</div>
   <div class="field"><label>KADZI ник, KADZI ID, Telegram ID или username</label><div class="actions" style="margin-top:0"><input id="sanctionUserSearch" placeholder="Ник, KDS-…, Telegram ID или @username" style="flex:1;min-width:180px"><button class="primary" id="sanctionUserFind">Найти пользователя</button></div></div>
   <div id="sanctionUserResult" class="muted"></div>
   <div id="sanctionControls" class="hide">
@@ -252,7 +252,7 @@ input,textarea,select{background:#0c0911!important;border:1px solid #ffffff2b!im
     <div class="actions"><button class="primary" id="linkedAccountAdd">Подтвердить связь профилей</button></div>
     <div class="muted" id="linkedAccountMessage"></div>
    </div>
-   <div class="field"><label for="sanctionViolation">Какое нарушение совершил пользователь?</label><select id="sanctionViolation"><option value="">Выбери нарушение…</option><option value="fraud">Мошенничество / обман покупателя</option><option value="account_recovery">Восстановление ранее проданного игрового аккаунта</option><option value="no_delivery">Не выдал оплаченный товар</option><option value="fake_delivery">Подмена товара / ложное подтверждение передачи</option><option value="threats_insults">Оскорбления или обычные угрозы</option><option value="severe_threats">Серьёзные угрозы / запугивание / травля</option><option value="ban_evasion">Обход блокировки через другой аккаунт</option><option value="prohibited_goods">Продажа запрещённого товара</option><option value="spam_listing">Спам или вводящее в заблуждение объявление</option><option value="other">Другое нарушение</option></select><div class="muted" id="sanctionRecommendation" style="margin-top:7px">После выбора нарушения здесь появится рекомендуемое наказание.</div></div>
+   <div class="field"><label for="sanctionViolation">Какое нарушение совершил пользователь?</label><select id="sanctionViolation"><option value="">Выбери нарушение…</option><option value="fraud">Мошенничество / обман покупателя</option><option value="account_recovery">Восстановление ранее проданного игрового аккаунта</option><option value="no_delivery">Не выдал оплаченный товар</option><option value="fake_delivery">Подмена товара / ложное подтверждение передачи</option><option value="targeted_insults">Адресные оскорбления / угрозы пользователю</option><option value="severe_threats">Серьёзные угрозы / запугивание / травля</option><option value="profanity_only">Мат без адресного оскорбления (без наказания)</option><option value="inappropriate_nickname">Неподходящий никнейм (дополнительная попытка / повтор — принудительная замена и 7 дней)</option><option value="advertising_spam">Сторонняя реклама / перевод за пределы KADZI (бессрочный бан)</option><option value="impersonation">Выдача себя за администрацию / поддержку</option><option value="ban_evasion">Обход блокировки через другой аккаунт</option><option value="prohibited_goods">Продажа запрещённого товара</option><option value="spam_listing">Спам или вводящее в заблуждение объявление</option><option value="other">Другое нарушение</option></select><div class="muted" id="sanctionRecommendation" style="margin-top:7px">После выбора нарушения здесь появится рекомендуемое наказание.</div></div>
    <div class="field"><label>Тип наказания (можно изменить)</label><select id="sanctionType"><option value="warning">Предупреждение</option><option value="block_buying">Запрет покупок</option><option value="block_selling">Запрет продаж</option><option value="block_marketplace">Блокировка маркетплейса</option><option value="block_chat">Блокировка чата</option><option value="block_financial">Блокировка финансовых операций</option><option value="block_all_operations">Полная блокировка операций</option></select></div>
    <div class="field"><label>Срок наказания</label><select id="sanctionDuration"><option value="1">1 час</option><option value="24">24 часа</option><option value="72">3 дня</option><option value="168">7 дней</option><option value="720">30 дней</option><option value="0">Бессрочно</option></select></div>
    <label class="muted" id="holdLinkedWrap" style="display:none;align-items:flex-start;gap:8px"><input id="holdLinkedAccounts" type="checkbox" checked style="margin-top:3px"> При подтверждённом мошенничестве временно удержать доступный баланс на подтверждённых связанных профилях</label>
@@ -261,6 +261,12 @@ input,textarea,select{background:#0c0911!important;border:1px solid #ffffff2b!im
    <div class="actions"><button class="primary" id="sanctionApply">Подтвердить наказание</button></div>
    <div id="sanctionMsg" class="muted"></div>
   </div>
+ </div>
+ <div class="panel" id="moderationQueuePanel">
+  <div class="number">Очередь проверки контента</div>
+  <div class="muted">Автоматический фильтр только отмечает потенциально спорные случаи. Санкции не применяются автоматически. Мат без адресного оскорбления не считается нарушением.</div>
+  <div class="actions"><button class="primary" id="moderationQueueRefresh">Обновить очередь</button><span class="muted" id="moderationQueueCount"></span></div>
+  <div id="moderationQueueList" class="muted">Нажми «Обновить очередь», чтобы загрузить проверки.</div>
  </div>
  <div class="panel"><div class="number">История наказаний выбранного пользователя</div><div id="sanctionHistory" class="muted">Найди пользователя, чтобы увидеть историю.</div></div>
 </section>
@@ -1038,7 +1044,44 @@ document.getElementById("linkedAccountAdd").onclick=async()=>{
   msg.textContent="Связь подтверждена и сохранена.";document.getElementById("linkedTelegramId").value="";document.getElementById("linkedVerificationNote").value="";await loadLinkedAccounts();
  }catch(e){msg.textContent="Ошибка: "+e.message;}finally{btn.disabled=false;}
 };
-document.getElementById("sanctionsTab").onclick=()=>showAdminSection("sanctionsSection");
+let moderationQueueRows=[];
+const moderationCategoryLabels={advertising:"Возможная сторонняя реклама / увод за пределы KADZI",impersonation:"Имитация администрации / поддержки",targeted_insult:"Возможное адресное оскорбление",threat:"Возможная угроза",nickname_language:"Потенциально неподходящий никнейм"};
+const moderationContentLabels={nickname:"Никнейм",listing:"Объявление",chat:"Сообщение в чате"};
+function moderationQueueRuleSummary(x){
+ if(x.category==="advertising")return "Подтверждение: бессрочная полная блокировка аккаунта во всех сервисах KADZI STORE.";
+ if(x.content_type==="nickname"&&["nickname_language","impersonation"].includes(x.category)){
+  if(x.profile?.nickname_moderation_retry_used_at)return "Повторное неподходящее имя после дополнительной попытки: ник будет заменён на user_… и маркетплейс заблокирован на 7 дней.";
+  if(x.profile?.nickname_moderation_retry_available)return "Дополнительная попытка уже выдана. Следующий неподходящий ник приведёт к принудительной замене и бану маркетплейса на 7 дней.";
+  return "Первое нарушение никнейма: подтверждение выдаст одну дополнительную попытку смены.";
+ }
+ if(x.category==="targeted_insult")return "Первое подтверждённое адресное оскорбление: 24 часа. Повторное: 7 дней блокировки маркетплейса.";
+ if(x.category==="threat")return "Подтверждённые угрозы: от 7 дней блокировки маркетплейса; тяжёлые случаи могут повлечь более строгую санкцию.";
+ if(x.category==="impersonation")return "Подтверждённая имитация администрации или поддержки: 7 дней блокировки маркетплейса.";
+ return "Сигнал требует проверки контекста. Санкция назначается только после подтверждения.";
+}
+
+async function loadModerationQueue(){
+ const out=document.getElementById("moderationQueueList"),count=document.getElementById("moderationQueueCount"),btn=document.getElementById("moderationQueueRefresh");
+ if(!out)return;out.innerHTML='<div class="notice">Загружаю очередь модерации…</div>';if(btn)btn.disabled=true;
+ try{const d=await api("POST",{action:"list_moderation_queue"});moderationQueueRows=d.flags||[];if(count)count.textContent="Ожидают проверки: "+moderationQueueRows.length;
+  out.innerHTML=moderationQueueRows.length?moderationQueueRows.map(x=>{const u=x.user||{},p=x.profile||{},name=p.seller_nickname||u.first_name||"Пользователь",kadzi=formatAdminKadziId(x.user_id),terms=(x.matched_terms||[]).join(" · "),summary=moderationQueueRuleSummary(x);return '<article class="market-admin-card" style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(moderationCategoryLabels[x.category]||x.category)+'</b><span class="status">'+esc(x.severity||"medium")+'</span></div><p>'+esc(moderationContentLabels[x.content_type]||x.content_type)+' · '+esc(name)+' · '+esc(kadzi)+' · TG '+esc(u.telegram_user_id||"—")+'</p><p class="muted">Обнаружено: '+new Date(x.created_at).toLocaleString("ru-RU")+' · '+esc(terms)+'</p><p class="muted" style="border-left:2px solid var(--accent,#e0a14a);padding-left:9px">'+esc(summary)+'</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#090d14;padding:10px;border-radius:10px">'+esc(x.content_excerpt||"")+'</pre><div class="market-admin-actions"><button data-mod-review="dismissed" data-mod-id="'+esc(x.id)+'">Не нарушение</button><button class="warn" data-mod-review="confirmed" data-mod-id="'+esc(x.id)+'">Подтвердить и применить меру</button></div></article>';}).join(''):'<div class="notice">Нет контента, ожидающего проверки.</div>';
+ }catch(e){out.innerHTML='<div class="notice error">Не удалось загрузить очередь: '+esc(e.message)+'</div>';if(count)count.textContent="";}finally{if(btn)btn.disabled=false;}
+}
+document.getElementById("moderationQueueRefresh")?.addEventListener("click",loadModerationQueue);
+document.getElementById("moderationQueueList")?.addEventListener("click",async e=>{
+ const review=e.target.closest("[data-mod-review]");if(!review)return;
+ const row=moderationQueueRows.find(x=>x.id===review.dataset.modId);if(!row)return;
+ const decision=review.dataset.modReview;
+ const note=prompt(decision==="confirmed"?"Подтверди нарушение и укажи доказательства/контекст:":"Комментарий к закрытию сигнала (необязательно):",decision==="confirmed"?"Проверено вручную: ":"");
+ if(note===null)return;
+ if(decision==="confirmed"&&note.trim().length<3){alert("Укажи основание подтверждения.");return;}
+ const summary=moderationQueueRuleSummary(row);
+ if(!confirm(decision==="confirmed"?"Подтвердить нарушение?\n\n"+summary+"\n\nПосле подтверждения соответствующая мера будет применена автоматически.":"Отметить сигнал как не нарушение? Санкция не будет применена."))return;
+ review.disabled=true;
+ try{const result=await api("POST",{action:"resolve_moderation_flag",flag_id:row.id,decision,note});await loadModerationQueue();if(decision==="confirmed")alert(result.message||"Нарушение подтверждено, мера применена.");}
+ catch(err){alert(err.message);review.disabled=false;}
+});
+document.getElementById("sanctionsTab").onclick=()=>{showAdminSection("sanctionsSection");loadModerationQueue();};
 document.getElementById("supplierTab").onclick=()=>showAdminSection("supplierSection");
 document.getElementById("KDSoxideTab").onclick=()=>showAdminSection("KDSoxideSection");
 document.getElementById("sanctionUserFind").onclick=async()=>{
@@ -1064,8 +1107,12 @@ const sanctionViolationPresets={
  account_recovery:{label:"Восстановление ранее проданного игрового аккаунта",type:"block_all_operations",hours:0,holdLinked:true,summary:"Бессрочная полная блокировка операций. При подтверждённой связи профилей временно удержать доступные средства на связанных аккаунтах."},
  no_delivery:{label:"Не выдал оплаченный товар",noPenalty:true,summary:"Без наказания. Рассмотреть заказ через спор и при наличии оснований оформить возврат. Если выявлено отдельное мошенничество, выбери именно это нарушение."},
  fake_delivery:{label:"Подмена товара / ложное подтверждение передачи",type:"block_marketplace",hours:168,summary:"Блокировка маркетплейса на 7 дней. При доказанном умышленном мошенничестве выбери «Мошенничество»."},
- threats_insults:{label:"Оскорбления или обычные угрозы",type:"block_marketplace",hours:24,summary:"Блокировка маркетплейса на 1 день."},
- severe_threats:{label:"Серьёзные угрозы / запугивание / травля",type:"block_marketplace",hours:168,summary:"Блокировка маркетплейса на 7 дней."},
+ targeted_insults:{label:"Адресное оскорбление пользователя",type:"block_marketplace",hours:24,summary:"Первое подтверждённое адресное оскорбление — блокировка маркетплейса на 24 часа. Повторное нарушение через очередь модерации автоматически приводит к блокировке на 7 дней. Мат без адресного оскорбления не наказывается."},
+ profanity_only:{label:"Мат без адресного оскорбления",noPenalty:true,summary:"Без наказания. Нецензурная лексика сама по себе не является нарушением."},
+ inappropriate_nickname:{label:"Неподходящий никнейм",noPenalty:true,summary:"Первое подтверждённое нарушение — одна дополнительная попытка сменить ник. Если после неё ник снова нарушает правила, он автоматически заменяется на user_… и маркетплейс блокируется на 7 дней."},
+ advertising_spam:{label:"Сторонняя реклама / спам",type:"block_all_operations",hours:0,summary:"Бессрочная полная блокировка аккаунта во всех сервисах KADZI STORE за подтверждённую стороннюю рекламу или попытку увести пользователя на внешнюю сделку."},
+ impersonation:{label:"Выдача себя за администрацию / поддержку",type:"block_marketplace",hours:168,summary:"Блокировка маркетплейса на 7 дней после ручного подтверждения имитации официального аккаунта."},
+ severe_threats:{label:"Серьёзные угрозы / запугивание / травля",type:"block_marketplace",hours:168,summary:"Блокировка маркетплейса минимум на 7 дней. За особо серьёзные или повторные угрозы возможна более строгая мера."},
  ban_evasion:{label:"Обход блокировки через другой аккаунт",type:"block_all_operations",hours:0,summary:"Полная блокировка операций бессрочно после подтверждения связи аккаунтов."},
  prohibited_goods:{label:"Продажа запрещённого товара",type:"block_selling",hours:168,summary:"Запрет продаж на 7 дней."},
  spam_listing:{label:"Спам или вводящее в заблуждение объявление",type:"block_selling",hours:24,summary:"Запрет продаж на 24 часа."},
@@ -1090,7 +1137,7 @@ sanctionViolationSelect.addEventListener("change",()=>{
  if(!p){typeSelect.disabled=false;durationSelect.disabled=false;applyButton.disabled=false;holdWrap.style.display="none";sanctionRecommendation.textContent="После выбора нарушения здесь появится рекомендуемое наказание.";return;}
  if(p.noPenalty){
   typeSelect.disabled=true;durationSelect.disabled=true;applyButton.disabled=true;holdWrap.style.display="none";
-  sanctionRecommendation.textContent="Без наказания. Используй спор и возврат по правилам. Для отдельного доказанного мошенничества выбери другой пункт.";
+  sanctionRecommendation.textContent=p.summary||"Без наказания. Для подтверждённого отдельного нарушения выбери соответствующий пункт.";
   sanctionReasonInput.value=p.label;
   document.getElementById("sanctionMsg").textContent="По этому нарушению санкция не применяется.";
   return;
@@ -1108,7 +1155,7 @@ document.getElementById("sanctionApply").onclick=async()=>{
  const violation=document.getElementById("sanctionViolation").value,p=sanctionViolationPresets[violation];
  const reason=document.getElementById("sanctionReason").value.trim(),duration_hours=Number(document.getElementById("sanctionDuration").value),sanction_type=document.getElementById("sanctionType").value,msg=document.getElementById("sanctionMsg"),btn=document.getElementById("sanctionApply");
  if(!violation){msg.textContent="Сначала выбери нарушение.";return;}
- if(p?.noPenalty){msg.textContent="Для невыдачи товара наказание не применяется. Используй спор и возврат.";return;}
+ if(p?.noPenalty){msg.textContent=p.summary||"По выбранному пункту санкция не применяется.";return;}
  if(reason.length<3){msg.textContent="Укажи причину не короче 3 символов.";return;}
  const typeLabels={warning:"Предупреждение",block_buying:"Запрет покупок",block_selling:"Запрет продаж",block_marketplace:"Блокировка маркетплейса",block_chat:"Блокировка чата",block_financial:"Блокировка финансовых операций",block_all_operations:"Полная блокировка операций"},term=duration_hours===0?"бессрочно":duration_hours===1?"на 1 час":duration_hours===24?"на 24 часа":duration_hours===72?"на 3 дня":duration_hours===168?"на 7 дней":"на 30 дней";
  const holdLinked=!!document.getElementById("holdLinkedAccounts")?.checked && !!p?.holdLinked && sanction_type==="block_all_operations" && duration_hours===0;
