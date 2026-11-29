@@ -913,8 +913,8 @@ header{background:linear-gradient(110deg,#0b0a11f5,#17101af2)!important}
  <div class="kds-nickname-current" id="kdsNicknameCurrent">Загрузка никнейма…</div>
  <div id="kdsNicknameEditor">
   <label for="kdsNicknameInput">Новый никнейм</label>
-  <input id="kdsNicknameInput" type="text" minlength="3" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="От 3 до 20 символов">
-  <small class="kds-nickname-hint">Можно изменить только один раз. После сохранения ник станет постоянным.</small>
+  <input id="kdsNicknameInput" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9]{3,20}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="3–20 символов, A–Z и 0–9">
+  <small class="kds-nickname-hint">3–20 символов: английские буквы и цифры. Только буквы или только цифры тоже подходят. Изменить можно один раз.</small>
   <button type="button" class="primary" id="kdsNicknameSave">Изменить никнейм</button>
  </div>
  <div id="kdsNicknameLocked" class="kds-nickname-locked" hidden> <b>Никнейм уже изменён</b><span>Повторное изменение недоступно.</span></div>
@@ -1915,7 +1915,7 @@ async function savePlatformNickname(){
  const input=$('kdsNicknameInput'),button=$('kdsNicknameSave'),status=$('kdsNicknameStatus');
  const nickname=String(input?.value||'').trim();
  if(!m.profile){if(status)status.textContent='Сначала создаём внутренний никнейм. Подожди немного и повтори.';return;}
- if(!/^[\p{L}\p{N}_]{3,20}$/u.test(nickname)){if(status)status.textContent='Используй 3–20 символов: буквы, цифры или нижнее подчёркивание.';return;}
+ if(!/^[A-Za-z0-9]{3,20}$/.test(nickname)){if(status)status.textContent='Используй 3–20 символов: только английские буквы и цифры.';return;}
  if(m.profile?.nickname_changed_at){renderNicknameSettings();return;}
  if(button){button.disabled=true;button.textContent='Сохраняем…';}
  if(status)status.textContent='';
