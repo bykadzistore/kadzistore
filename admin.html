@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KADZI STORE Admin · V15.13.02</title>
+<title>KADZI STORE Admin · V15.13.04</title>
 <script src="https://telegram.org/js/telegram-web-app.js">
 </script>
 <style>
@@ -71,7 +71,35 @@ input,textarea,select{background:#0c0911!important;border:1px solid #ffffff2b!im
 .supplier-picker-option small{display:block;color:#aaa1b1;font-size:11px;margin-top:3px}
 .supplier-picker-empty{padding:14px 12px;color:#aaa1b1;font-size:13px}
 #KDSbotPlanSelected,#KDSbotProductSelected{display:block;margin-top:6px;font-size:11px}
-</style><style>#inventoryTab,#inventorySection,[data-admin-section='inventorySection']{display:none!important}</style></head>
+</style><style>#inventoryTab,#inventorySection,[data-admin-section='inventorySection']{display:none!important}</style>
+<style id="kds-admin-unified-gradient-surfaces-v15-13-04">
+/* Admin counterpart of the public platform skin. Keep overlays crisp and avoid panel blur. */
+:root{
+ --kds-admin-surface:
+  radial-gradient(ellipse at 94% 0%,rgba(255,67,91,.16),transparent 43%),
+  radial-gradient(ellipse at 5% 100%,rgba(73,232,170,.07),transparent 44%),
+  linear-gradient(135deg,#25151f 0%,#171a23 54%,#11161d 100%);
+}
+body{
+ background:
+  radial-gradient(ellipse at 8% 0%,rgba(255,55,82,.13),transparent 38%),
+  radial-gradient(ellipse at 92% 100%,rgba(73,232,170,.055),transparent 42%),
+  linear-gradient(145deg,#08090e,#11121a 58%,#090b10)!important;
+}
+header{background:linear-gradient(110deg,rgba(11,10,17,.98),rgba(28,16,25,.97))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.panel,.order,.product,.stat,.empty,.notice,.market-admin-card,.announcement-editor,
+.announcement-button-fields,.admin-subnav{
+ background:var(--kds-admin-surface)!important;
+ border-color:rgba(255,255,255,.14)!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.075)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.tabs{background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.025) 60%,rgba(255,65,95,.07))!important;border-color:rgba(255,255,255,.14)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.stat{background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 58%,rgba(255,69,94,.075))!important}
+.dropdown-menu,.supplier-picker-list{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+
+</head>
 <body>
 <header><div><div class="logo"><b>KD</b>S ADMIN</div><div class="tag">Панель управления магазином</div></div><div class="actions" style="margin:0"><button id="backToStore">← В магазин</button><button id="reload">↻ Обновить</button></div></header>
 <main>
