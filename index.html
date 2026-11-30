@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- KADZI STORE V15.13.07: media partner deal rates and personal QR -->
+<!-- KADZI STORE V15.13.08: server picker search opens on tap -->
 <!-- KADZI STORE V15.13.04 — STORE UPDATE STATUS & DISCOUNTS -->
 <html lang="ru">
 <!-- KADZI STORE V15.12.83 — TOPUP METHODS REMOVED / MEDIA PARTNERS PUBLIC COUNT -->
@@ -2193,8 +2193,11 @@ if($('market')){const oldSubmit=$('kdsSellSubmit');if(oldSubmit){const freshSubm
 #kdsFullscreenSelect .kds-fs-title{min-width:0;text-align:center;font-size:18px;font-weight:850;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #kdsFullscreenSelect .kds-fs-count{justify-self:end;font-size:11px;color:#aeb4c0;font-variant-numeric:tabular-nums}
 #kdsFullscreenSelect .kds-fs-search-wrap{padding:14px 16px 8px}
+#kdsFullscreenSelect .kds-fs-search-toggle{width:100%;min-height:48px;display:flex;align-items:center;gap:10px;box-sizing:border-box;padding:12px 15px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.055);color:#c5c6d0;text-align:left;font:inherit;font-size:14px;font-weight:650}
+#kdsFullscreenSelect .kds-fs-search-toggle-icon{color:#ff8799;font-size:22px;line-height:1}
 #kdsFullscreenSelect .kds-fs-search{display:block;width:100%;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.055);color:#fff;padding:14px 15px;font:inherit;font-size:15px;outline:none}
 #kdsFullscreenSelect .kds-fs-search:focus{border-color:#ff6078;box-shadow:0 0 0 3px rgba(255,58,91,.13)}
+#kdsFullscreenSelect .kds-fs-search[hidden],#kdsFullscreenSelect .kds-fs-search-toggle[hidden]{display:none!important}
 #kdsFullscreenSelect .kds-fs-list{flex:1;min-height:0;overflow:auto;padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 22px);overscroll-behavior:contain}
 #kdsFullscreenSelect .kds-fs-option{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;margin:6px 0;border:1px solid rgba(255,255,255,.10);border-radius:15px;background:linear-gradient(135deg,rgba(255,255,255,.085),rgba(255,255,255,.025) 65%,rgba(255,48,79,.055));color:#f6f0f3;text-align:left;font:inherit;font-size:15px;font-weight:650;box-shadow:inset 0 1px rgba(255,255,255,.08)}
 #kdsFullscreenSelect .kds-fs-option.active{border-color:rgba(255,91,117,.7);background:linear-gradient(120deg,rgba(255,51,82,.22),rgba(255,255,255,.045));color:#ff9baa}
@@ -2210,13 +2213,13 @@ body.kds-fs-open{overflow:hidden!important}
 </style>
 <div id="kdsFullscreenSelect" hidden aria-hidden="true">
  <div class="kds-fs-head"><button type="button" class="kds-fs-back" id="kdsFsBack" aria-label="Назад">‹</button><div class="kds-fs-title" id="kdsFsTitle">Выбор</div><div class="kds-fs-count" id="kdsFsCount"></div></div>
- <div class="kds-fs-search-wrap" id="kdsFsSearchWrap" hidden><input class="kds-fs-search" id="kdsFsSearch" type="search" autocomplete="off" placeholder="Поиск по списку..."></div>
+ <div class="kds-fs-search-wrap" id="kdsFsSearchWrap" hidden><button type="button" class="kds-fs-search-toggle" id="kdsFsSearchToggle"><span class="kds-fs-search-toggle-icon" aria-hidden="true">⌕</span><span data-search-label>Поиск по списку</span></button><input class="kds-fs-search" id="kdsFsSearch" type="search" autocomplete="off" placeholder="Поиск по списку..." hidden></div>
  <div class="kds-fs-list" id="kdsFsList" role="listbox"></div>
 </div>
 <script>
 (()=>{
  const root=document.getElementById('kdsFullscreenSelect');if(!root)return;
- const title=root.querySelector('#kdsFsTitle'),list=root.querySelector('#kdsFsList'),count=root.querySelector('#kdsFsCount'),searchWrap=root.querySelector('#kdsFsSearchWrap'),search=root.querySelector('#kdsFsSearch');
+ const title=root.querySelector('#kdsFsTitle'),list=root.querySelector('#kdsFsList'),count=root.querySelector('#kdsFsCount'),searchWrap=root.querySelector('#kdsFsSearchWrap'),searchToggle=root.querySelector('#kdsFsSearchToggle'),searchLabel=searchToggle.querySelector('[data-search-label]'),search=root.querySelector('#kdsFsSearch');
  let activeSelect=null,activeOptions=[],savedOverflow='',lastFocus=null,telegramBackBound=false;
  const telegramBack=window.Telegram?.WebApp?.BackButton;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2230,11 +2233,12 @@ body.kds-fs-open{overflow:hidden!important}
   if(sel.classList.contains('meta-native')){const trigger=document.querySelector(`[data-meta-trigger="${CSS.escape(sel.id)}"]`);if(trigger?.querySelector('span'))trigger.querySelector('span').textContent=label;}
   const wrap=sel.parentElement?.querySelector('.kds-filter-glass');if(wrap?.querySelector('.kds-glass-select-trigger span'))wrap.querySelector('.kds-glass-select-trigger span').textContent=label;
  }
- function close(){if(root.hidden)return;root.hidden=true;root.setAttribute('aria-hidden','true');document.body.classList.remove('kds-fs-open');document.body.style.overflow=savedOverflow;if(telegramBack&&telegramBackBound){try{telegramBack.offClick(close);telegramBack.hide();}catch(_){}telegramBackBound=false;}activeSelect=null;activeOptions=[];list.innerHTML='';search.value='';if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});}
+ function close(){if(root.hidden)return;root.hidden=true;root.setAttribute('aria-hidden','true');document.body.classList.remove('kds-fs-open');document.body.style.overflow=savedOverflow;if(telegramBack&&telegramBackBound){try{telegramBack.offClick(close);telegramBack.hide();}catch(_){}telegramBackBound=false;}activeSelect=null;activeOptions=[];list.innerHTML='';search.value='';search.hidden=true;searchToggle.hidden=false;if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});}
  function renderOptions(query=''){const q=String(query||'').trim().toLocaleLowerCase('ru');const rows=activeOptions.filter(o=>!q||o.label.toLocaleLowerCase('ru').includes(q));count.textContent=rows.length+'/'+activeOptions.length;list.innerHTML=rows.length?rows.map(o=>`<button type="button" class="kds-fs-option${o.selected?' active':''}" data-fs-value="${esc(o.value)}"><span>${esc(o.label)}</span><span class="kds-fs-check">✓</span></button>`).join(''):'<div class="kds-fs-empty">Ничего не найдено</div>';}
- function open(select,heading){if(!select||!select.options)return;const opts=[...select.options].filter(o=>!o.disabled).map(o=>({value:o.value,label:o.textContent.trim(),selected:o.value===select.value}));if(!opts.length)return;activeSelect=select;activeOptions=opts;lastFocus=document.activeElement;savedOverflow=document.body.style.overflow;title.textContent=heading||select.closest('label')?.querySelector('span')?.textContent||select.id||'Выбор';searchWrap.hidden=opts.length<9;search.value='';renderOptions('');root.hidden=false;root.setAttribute('aria-hidden','false');document.body.classList.add('kds-fs-open');document.body.style.overflow='hidden';if(telegramBack&&!telegramBackBound){try{telegramBack.onClick(close);telegramBack.show();telegramBackBound=true;}catch(_){}}if(!searchWrap.hidden)setTimeout(()=>search.focus({preventScroll:true}),40);else list.scrollTop=0;}
+ function open(select,heading){if(!select||!select.options)return;const opts=[...select.options].filter(o=>!o.disabled).map(o=>({value:o.value,label:o.textContent.trim(),selected:o.value===select.value}));if(!opts.length)return;activeSelect=select;activeOptions=opts;lastFocus=document.activeElement;savedOverflow=document.body.style.overflow;const selectHeading=heading||select.closest('label')?.querySelector('span')?.textContent||select.id||'Выбор';title.textContent=selectHeading;searchWrap.hidden=opts.length<9;search.value='';search.hidden=true;searchToggle.hidden=false;searchLabel.textContent=/сервер/i.test(selectHeading)?'Найти сервер':'Поиск по списку';renderOptions('');root.hidden=false;root.setAttribute('aria-hidden','false');document.body.classList.add('kds-fs-open');document.body.style.overflow='hidden';if(telegramBack&&!telegramBackBound){try{telegramBack.onClick(close);telegramBack.show();telegramBackBound=true;}catch(_){}}list.scrollTop=0;}
  window.kdsOpenFullscreenSelect=open;
  root.querySelector('#kdsFsBack').addEventListener('click',close);
+ searchToggle.addEventListener('click',()=>{searchToggle.hidden=true;search.hidden=false;search.focus({preventScroll:true});});
  root.addEventListener('click',e=>{if(e.target===root)close();const option=e.target.closest('[data-fs-value]');if(!option||!activeSelect)return;activeSelect.value=option.dataset.fsValue;activeSelect.dispatchEvent(new Event('change',{bubbles:true}));syncLabel(activeSelect);close();});
  search.addEventListener('input',()=>renderOptions(search.value));
  document.addEventListener('keydown',e=>{if(root.hidden)return;if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='Enter'&&document.activeElement===search){e.preventDefault();list.querySelector('[data-fs-value]')?.click();}});
