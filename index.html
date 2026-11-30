@@ -1581,7 +1581,36 @@ const ARENA_BREAKOUT_META={
  abi_drops:{fields:[['abi_drop_type','Тип Twitch Drops',['Награды','Комплекты','Прочее']]]},
  abi_other:{fields:[['abi_other_type','Тип',['Прочее']]]}
 };
-const GAME_META={...MOBILE_LEGENDS_META,...GENSHIN_META,...FREE_FIRE_META,...COUNTER_FLAME_META,...ARENA_BREAKOUT_META,...BLACK_RUSSIA_META,...TELEGRAM_META};
+const BRAWL_STARS_META={
+ brawl_accounts:{filterOnline:true,filterAuto:true,search:true,fields:[['brawl_trophies','Кубков',[],'number'],['brawl_brawlers','Бравлеров',[],'number'],['brawl_skins','Скинов',[],'number'],['brawl_primes','Праймов',[],'number'],['brawl_hypercharges','Гиперзарядов',[],'number'],['brawl_rank','Ранг',['Без ранга','Бронза','Серебро','Золото','Алмаз','Мифический','Легендарный','Мастер']] ]},
+ brawl_gems:{filterOnline:false,filterAuto:false,search:false,fields:[['brawl_gems_amount','Количество гемов',['30 гемов','80 гемов','110 гемов','170 гемов','200 гемов','250 гемов','360 гемов','530 гемов','720 гемов','950 гемов','1310 гемов','2000 гемов','4000 гемов','Особая акция','Другое количество'],'chips'],['brawl_topup_method','Способ пополнения',['С заходом в игру (Supercell ID)','По тегу (Player\'s Tag ID)','Через Supercell Store']]]},
+ brawl_brawlpass:{filterOnline:true,filterAuto:false,search:true,fields:[['brawl_pass_type','Тип пропуска',['Brawl Pass','Brawl Pass Plus','Улучшение до Brawl Pass Plus'],'chips'],['brawl_topup_method','Способ пополнения',['С заходом в игру (Supercell ID)','По тегу (Player\'s Tag ID)','Через Supercell Store','Подарком']]]},
+ brawl_propass:{filterOnline:true,filterAuto:false,search:true,fields:[['brawl_topup_method','Способ пополнения',['С заходом в игру (Supercell ID)','По тегу (Player\'s Tag ID)','Через Supercell Store']]]},
+ brawl_donate:{filterOnline:true,filterAuto:false,search:true,fields:[['brawl_donate_type','Тип доната',['Бойцы','Скины','Боец + скин','Гиперзаряд','Пины','Ресурсы','Особая акция'],'chips'],['brawl_topup_method','Способ пополнения',['Через Supercell Store','С заходом в игру (Supercell ID)','По тегу (Player\'s Tag ID)','Подарком']]]},
+ brawl_cup_boost:{filterOnline:true,filterAuto:false,search:false,fields:[['brawl_cup_price_range','Диапазон цены за 1000 кубков',['0–10000','10000–20000','20000–30000','30000–40000','40000–50000','50000–60000','60000–70000','70000–80000','80000–90000','90000+'],'chips']]},
+ brawl_rank_boost:{filterOnline:true,filterAuto:false,search:true,fields:[['brawl_rank_range','Ранг',['Бронза','Серебро','Золото','Прайм I','Прайм II','Прайм III','Прайм III+'],'chips'],['brawl_brawler_rarity','Боец',['Начальный','Редкий','Сверхредкий','Эпический','Мифический','Легендарный','Ультралегендарный','Любой']]]},
+ brawl_other_boost:{filterOnline:true,filterAuto:false,search:true,fields:[['brawl_boost_type','Тип буста',['Буст уровней Brawl Pass','Буст уровней Pro Pass','Ранговый бой','Буст испытаний','Буст побед','Буст событий','Буст видеозаписей','Прочее'],'chips']]},
+ brawl_quests:{filterOnline:true,filterAuto:false,search:true,fields:[]},
+ brawl_pins:{filterOnline:true,filterAuto:true,search:true,fields:[]},
+ brawl_other:{filterOnline:true,filterAuto:true,search:true,fields:[['brawl_other_type','Тип предложения',['Гайды','Способы','Дизайн','Пины','Прочее'],'chips']]}
+};
+const CLASH_ROYALE_META={
+ clash_accounts:{filterOnline:true,filterAuto:false,search:false,fields:[['clash_arena','Арена',[],'number'],['clash_level','Уровень',[],'number'],['clash_trophies','Кубков',[],'number'],['clash_cards','Карт',[],'number'],['clash_legendary_cards','Легендарных карт',[],'number'],['clash_name_change','Изменение имени',['Есть','Нет']]]},
+ clash_gems:{filterOnline:true,filterAuto:false,search:true,fields:[['clash_gems_amount','Количество гемов',['80 гемов','160 гемов','240 гемов','500 гемов','1200 гемов','1700 гемов','2500 гемов','3700 гемов','6500 гемов','9000 гемов','10000 гемов','14000 гемов','28000 гемов','Особая акция','Другое количество'],'chips'],['clash_topup_method','Способ пополнения',['С заходом в игру (Supercell ID)','Пополнение по ID','Через Supercell Store']]]},
+ clash_pass:{filterOnline:true,filterAuto:false,search:true,fields:[['clash_pass_discount','Наличие особой скидки',['С особой скидкой','Без особой скидки'],'chips'],['clash_topup_method','Способ пополнения',['Пополнение по ID','С заходом в игру (Supercell ID)','Через Supercell Store','Подарком']]]},
+ clash_donate:{filterOnline:true,filterAuto:false,search:true,fields:[['clash_donate_type','Подкатегория',['Наборы','Акции','Эволюции','Карты Джокеры','Свинья-копилка','Чемпионские карты','Другое'],'chips'],['clash_topup_method','Способ пополнения',['Пополнение по ID','С заходом в игру (Supercell ID)','Через Supercell Store','Подарком']]]},
+ clash_items:{filterOnline:true,filterAuto:false,search:true,fields:[]},
+ clash_boost:{filterOnline:true,filterAuto:false,search:true,fields:[['clash_boost_type','Тип буста',['Буст кубков','Буст уровней БП','Буст лиги','Буст арены','Прочее'],'chips']]},
+ clash_merge:{filterOnline:true,filterAuto:false,search:true,fields:[['clash_merge_type','Подкатегория',['Буст звёзд','Буст лиг','Услуги','Прочее'],'chips']]},
+ clash_clans:{filterOnline:true,filterAuto:false,search:true,fields:[]},
+ clash_other:{filterOnline:true,filterAuto:true,search:true,fields:[]}
+};
+const RUST_MOBILE_META={
+ rust_accounts:{filterOnline:true,filterAuto:true,search:true,fields:[['rust_account_offer','Тип предложения',['Продажа','Аренда'],'chips']]},
+ rust_donate:{filterOnline:true,filterAuto:false,search:true,fields:[]},
+ rust_services:{filterOnline:true,filterAuto:false,search:true,fields:[]}
+};
+const GAME_META={...MOBILE_LEGENDS_META,...GENSHIN_META,...FREE_FIRE_META,...COUNTER_FLAME_META,...ARENA_BREAKOUT_META,...BLACK_RUSSIA_META,...TELEGRAM_META,...BRAWL_STARS_META,...CLASH_ROYALE_META,...RUST_MOBILE_META};
 Object.assign(STANDOFF_META,GAME_META);
 
 function isRapiraGame(game){return !!game&&(String(game.slug||'').toLowerCase().includes('rapira')||String(game.name||'').toLowerCase().includes('rapira'));}
@@ -1594,6 +1623,15 @@ function standoffKind(gameId,categoryId){
  if(!game||!cat)return '';
  const n=String(cat.category_name||'').toLocaleLowerCase('ru');
  const slug=String(game.slug||'').toLowerCase();
+ if(slug==='brawl-stars'){
+  if(n.includes('аккаунт'))return 'brawl_accounts';if(n.includes('гем'))return 'brawl_gems';if(n.includes('brawl pass'))return 'brawl_brawlpass';if(n.includes('pro pass'))return 'brawl_propass';if(n.includes('донат'))return 'brawl_donate';if(n.includes('буст куб'))return 'brawl_cup_boost';if(n.includes('буст ран'))return 'brawl_rank_boost';if(n.includes('прочий буст')||n.includes('прочие буст'))return 'brawl_other_boost';if(n.includes('квест'))return 'brawl_quests';if(n.includes('пин'))return 'brawl_pins';if(n.includes('прочее'))return 'brawl_other';return '';
+ }
+ if(slug==='clash-royale'){
+  if(n.includes('аккаунт'))return 'clash_accounts';if(n.includes('гем'))return 'clash_gems';if(n.includes('pass royale'))return 'clash_pass';if(n.includes('донат'))return 'clash_donate';if(n.includes('предмет'))return 'clash_items';if(n==='буст'||n.includes('буст'))return 'clash_boost';if(n.includes('merge tactics'))return 'clash_merge';if(n.includes('клан'))return 'clash_clans';if(n.includes('прочее'))return 'clash_other';return '';
+ }
+ if(slug==='rust-mobile'){
+  if(n.includes('аккаунт'))return 'rust_accounts';if(n.includes('донат'))return 'rust_donate';if(n.includes('услуг'))return 'rust_services';return '';
+ }
  if(isBlackRussiaGame(game)){
   if(n.includes('вирт'))return 'br_virts';if(n.includes('аккаунт'))return 'br_accounts';if(n.includes('донат'))return 'br_donate';if(n.includes('предмет'))return 'br_items';if(n.includes('услуг'))return 'br_services';if(n.includes('промокод'))return 'br_promocodes';if(n.includes('прочее'))return 'br_other';return '';
  }
