@@ -1056,11 +1056,11 @@ header{background:linear-gradient(110deg,#0b0a11f5,#17101af2)!important}
 <div class="modal-backdrop" id="productModal" hidden><div class="product-modal"><button class="modal-close" id="closeProduct">✕</button><div id="productDetail"></div></div></div><div class="modal-backdrop topup-modal-backdrop" id="topupModal" hidden><div class="product-modal topup-modal" role="dialog" aria-modal="true" aria-labelledby="topupModalTitle"><button type="button" class="modal-close" id="closeTopup" aria-label="Закрыть">✕</button><div class="order topup-form" id="topupForm" hidden>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b id="topupModalTitle">Пополнение баланса</b></div>
   <section id="topupMethodHome" class="kds-topup-view">
-    <p class="muted" style="font-size:12px;margin:10px 0 13px">Выбери удобный способ пополнения баланса</p>
+    <p class="muted" style="font-size:12px;margin:10px 0 13px">В Telegram пополнение доступно только через Telegram Stars.</p>
     <div class="kds-topup-method-list">
       <button type="button" class="pay-option kds-topup-method" data-topup-method="sbp" hidden aria-hidden="true" tabindex="-1"><span class="kds-topup-method-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h13.5a3.5 3.5 0 0 1 0 7H8"/><path d="m11 11-3 4 3 4"/><path d="M20 5H6a3 3 0 0 0-3 3v8"/></svg></span><span class="kds-topup-method-copy"><strong>СБП</strong><small>⚡ Моментальное пополнение</small></span><span class="kds-topup-method-arrow">›</span></button>
       <button type="button" class="pay-option kds-topup-method" data-topup-method="crypto" hidden aria-hidden="true" tabindex="-1"><span class="kds-topup-method-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 7.5h4.1a2.2 2.2 0 0 1 0 4.4H9zm0 4.4h4.8a2.3 2.3 0 0 1 0 4.6H9zM11 5.5v13M14 5.5v1.7M14 16.8v1.7"/></svg></span><span class="kds-topup-method-copy"><strong>Криптовалюта</strong><small>⚡ Моментальное пополнение</small></span><span class="kds-topup-method-arrow">›</span></button>
-      <button type="button" class="pay-option kds-topup-method" data-topup-method="cryptobot"><span class="kds-topup-method-icon kds-cryptobot-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="url(#kdsCryptoBlue)" stroke="rgba(255,255,255,.32)"/><defs><linearGradient id="kdsCryptoBlue" x1="4" y1="3" x2="28" y2="29"><stop stop-color="#55c7ff"/><stop offset="1" stop-color="#1675e8"/></linearGradient></defs><path d="M9 11.2A2.2 2.2 0 0 1 11.2 9h12.1A2.7 2.7 0 0 1 26 11.7v9.1a2.2 2.2 0 0 1-2.2 2.2H11.2A2.2 2.2 0 0 1 9 20.8z" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M9.4 12.4h13.8a2.8 2.8 0 0 1 0 5.6H21" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="22.5" cy="15.2" r="1" fill="#fff"/></svg></span><span class="kds-topup-method-copy"><strong>CryptoBot</strong><small>⚡ Моментальное пополнение · все доступные криптовалюты</small></span><span class="kds-topup-method-arrow">›</span></button>
+      <button type="button" class="pay-option kds-topup-method" data-topup-method="stars"><span class="kds-topup-method-icon" aria-hidden="true" style="font-size:25px">⭐</span><span class="kds-topup-method-copy"><strong>Telegram Stars</strong><small>Единственный способ пополнения в Telegram</small></span><span class="kds-topup-method-arrow">›</span></button>
       
     </div>
   </section>
@@ -1070,29 +1070,6 @@ header{background:linear-gradient(110deg,#0b0a11f5,#17101af2)!important}
     <h3 id="topupPendingTitle" style="margin:8px 0">Способ временно недоступен</h3>
     <p id="topupPendingText" class="muted" style="font-size:13px;line-height:1.55">Интеграция пока находится в разработке. Мы сообщим, когда способ станет доступен.</p>
     <span class="kds-topup-soon">СКОРО</span>
-  </section>
-  <section id="topupCryptoBotView" class="kds-topup-view" hidden>
-    <button type="button" class="subcat kds-topup-back" data-topup-back>← Назад к способам</button>
-    <div class="kds-cryptobot-hero" aria-hidden="true"><div class="kds-cryptobot-halo"></div><div class="kds-cryptobot-coin"><svg viewBox="0 0 48 48"><path d="M12 17a3 3 0 0 1 3-3h18a4 4 0 0 1 4 4v14a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12.5 19h20a4 4 0 0 1 0 8h-3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="31" cy="23" r="1.7" fill="currentColor"/></svg></div><span class="kds-cryptobot-orbit kds-cryptobot-orbit-a"></span><span class="kds-cryptobot-orbit kds-cryptobot-orbit-b"></span></div><div class="kds-cryptobot-heading"><span>SECURE CRYPTO PAYMENT</span><h3>Пополнение через CryptoBot</h3><p>Быстро · Безопасно · В удобной криптовалюте</p></div>
-    <p class="muted" style="font-size:12px;line-height:1.55;margin:0 0 12px">Укажи сумму в рублях. На странице оплаты CryptoBot можно выбрать любую доступную криптовалюту и сеть.</p>
-    <label for="cryptoBotTopupAmount">Сумма зачисления (₽)</label>
-    <input id="cryptoBotTopupAmount" type="text" inputmode="decimal" placeholder="Например, 500" autocomplete="off">
-    <div class="kds-topup-instructions" style="margin-top:12px">
-      <b>Комиссии</b>
-      <ul style="margin:7px 0 0;padding-left:19px">
-        <li>Комиссию Crypto Pay оплачивает KADZI STORE — она не вычитается из твоего пополнения.</li>
-        <li>Комиссию за отправку криптовалюты оплачивает отправитель. Она зависит от выбранного кошелька и сети.</li>
-      </ul>
-      <p style="margin:9px 0 0">На баланс поступит ровно указанная сумма, если платёж полностью подтверждён CryptoBot.</p>
-    </div>
-    <button type="button" class="primary" id="createCryptoBotInvoice" style="width:100%;margin-top:13px">Перейти к оплате</button>
-    <div id="cryptoBotLoading" class="kds-crypto-loading" hidden role="status" aria-live="polite" aria-label="Создание платежа">
-      <div class="kds-crypto-loading-orb"><i></i><i></i><i></i><span></span></div>
-      <div class="kds-crypto-loading-copy"><b id="cryptoBotLoadingTitle">Создаём платёж</b><span id="cryptoBotLoadingHint">Связываемся с Crypto Pay и готовим защищённый счёт</span></div>
-      <div class="kds-crypto-loading-track"><i></i></div>
-      <small>Не закрывай окно — это может занять несколько секунд</small>
-    </div>
-    <p class="muted" id="cryptoBotTopupStatus" style="font-size:11px;line-height:1.45;margin:9px 0 0" aria-live="polite"></p>
   </section>
   <section id="topupManualView" class="kds-topup-view" hidden>
     <button type="button" class="subcat kds-topup-back" data-topup-back>← Назад к способам</button>
@@ -1378,43 +1355,17 @@ document.addEventListener("click",e=>{const rate=e.target.closest("[data-rate]")
 $("currencyToggle").onclick=toggleCurrency;$("closeProduct").onclick=()=>$("productModal").hidden=true;$("productModal").addEventListener("click",e=>{if(e.target===$("productModal"))$("productModal").hidden=true});
 $("backGames").onclick=()=>{selectedGame="Все игры";selectedSub="Все";selectedSubcategory="Все";selectedPlatform="Все";renderProducts();};$("search").addEventListener("input",renderProducts);$("miniBalance").onclick=()=>go("profile");
 function closeTopupModal(){$("topupModal").hidden=true;$("topupForm").hidden=true;$("topupSuccess").hidden=true;}
-function showTopupView(view){["topupMethodHome","topupPendingView","topupManualView","topupCryptoBotView"].forEach(id=>$(id).hidden=id!==view);}
+function showTopupView(view){["topupMethodHome","topupPendingView","topupManualView"].forEach(id=>$(id).hidden=id!==view);}
 function setTopupCurrency(currency){const isKZT=currency==="KZT";$("topupCurrencyLabel").textContent=isKZT?"Казахстанский тенге (KZT)":"Кыргызский сом (KGS)";$("topupAmount").placeholder=isKZT?"Например, 5000":"Например, 500";document.querySelectorAll("[data-currency]").forEach(b=>b.classList.toggle("active",b.dataset.currency===currency));$("topupCurrencyMenu").hidden=true;$("topupCurrencyTrigger").setAttribute("aria-expanded","false");$("topupManualView").dataset.currency=currency;updateManualTopupInstructions();}
 $("topup").onclick=()=>{$("topupSuccess").hidden=true;$("topupForm").hidden=false;$("topupModal").hidden=false;showTopupView("topupMethodHome");setTopupCurrency("KGS");};
 $("closeTopup").onclick=closeTopupModal;
 $("closeTopupSuccess").onclick=closeTopupModal;
 $("topupModal").addEventListener("click",e=>{if(e.target===$("topupModal"))closeTopupModal();});
-document.querySelectorAll("[data-topup-method]").forEach(btn=>btn.addEventListener("click",()=>{const method=btn.dataset.topupMethod;if(method==="manual"){showTopupView("topupManualView");setTopupCurrency("KGS");}else if(method==="cryptobot"){showTopupView("topupCryptoBotView");$("cryptoBotTopupStatus").textContent="";$("cryptoBotTopupAmount").value="";}else{const sbp=method==="sbp";$("topupPendingTitle").textContent=sbp?"СБП пока недоступна":"Криптовалюта пока недоступна";$("topupPendingText").textContent=sbp?"Подключение СБП ещё не завершено. Сейчас оплатить этим способом нельзя.":"Криптовалютные платежи пока не подключены. Сейчас оплатить этим способом нельзя.";showTopupView("topupPendingView");}}));
+document.querySelectorAll("[data-topup-method]").forEach(btn=>btn.addEventListener("click",()=>{const method=btn.dataset.topupMethod;if(method==="stars"){$("topupPendingTitle").textContent="Telegram Stars";$("topupPendingText").textContent="Оплата через Telegram Stars будет включена после настройки курса зачисления. Сейчас пополнение временно недоступно.";showTopupView("topupPendingView");}else if(method==="manual"){showTopupView("topupManualView");setTopupCurrency("KGS");}else{const sbp=method==="sbp";$("topupPendingTitle").textContent=sbp?"СБП пока недоступна":"Криптовалюта пока недоступна";$("topupPendingText").textContent=sbp?"Подключение СБП ещё не завершено. Сейчас оплатить этим способом нельзя.":"Криптовалютные платежи в Telegram недоступны.";showTopupView("topupPendingView");}}));
 document.querySelectorAll("[data-topup-back]").forEach(btn=>btn.addEventListener("click",()=>showTopupView("topupMethodHome")));
 $("topupCurrencyTrigger").onclick=()=>{const menu=$("topupCurrencyMenu");menu.hidden=!menu.hidden;$("topupCurrencyTrigger").setAttribute("aria-expanded",String(!menu.hidden));};
 document.querySelectorAll("[data-currency]").forEach(btn=>btn.addEventListener("click",()=>setTopupCurrency(btn.dataset.currency)));
 document.addEventListener("click",e=>{const wrap=$("topupCurrencySelect");if(wrap&&!wrap.contains(e.target)){$("topupCurrencyMenu").hidden=true;$("topupCurrencyTrigger").setAttribute("aria-expanded","false");}});
-$("createCryptoBotInvoice").onclick=async()=>{
- const amount=parseRubInput($("cryptoBotTopupAmount").value);
- const status=$("cryptoBotTopupStatus"),button=$("createCryptoBotInvoice"),loading=$("cryptoBotLoading");
- if(!Number.isFinite(amount)||amount<50||amount>100000||Math.abs(amount*10-Math.round(amount*10))>1e-7){toast("Укажи сумму от 50 до 100 000 ₽, максимум один знак после запятой");return;}
- if(button.disabled)return;
- const controller=new AbortController();let hintTimer=null;
- button.disabled=true;button.dataset.originalText=button.textContent;button.innerHTML='<span class="kds-crypto-button-spinner" aria-hidden="true"></span><span>Создаём платёж…</span>';
- loading.hidden=false;loading.classList.remove('is-done');status.textContent="";
- const hints=["Связываемся с Crypto Pay и готовим защищённый счёт","Проверяем параметры платежа","Почти готово — получаем ссылку на оплату"];
- let hintIndex=0;$("cryptoBotLoadingHint").textContent=hints[0];
- hintTimer=setInterval(()=>{hintIndex=(hintIndex+1)%hints.length;$("cryptoBotLoadingHint").textContent=hints[hintIndex];},3200);
- const timeout=setTimeout(()=>controller.abort(new DOMException("Превышено время ожидания ответа Crypto Pay","TimeoutError")),30000);
- try{
-  const result=await api("POST",{action:"create_cryptobot_invoice",amount_rub:amount},"bootstrap",{}, {signal:controller.signal});
-  if(!result?.success||!result?.invoice_url)throw new Error(result?.error||"Не удалось получить ссылку на оплату");
-  loading.classList.add('is-done');$("cryptoBotLoadingTitle").textContent="Платёж готов";$("cryptoBotLoadingHint").textContent="Сейчас откроется защищённая страница CryptoBot";
-  status.textContent="Счёт создан. Выбери криптовалюту и сеть на странице CryptoBot.";
-  if(tg?.openLink)tg.openLink(result.invoice_url);else window.open(result.invoice_url,"_blank","noopener");
- }catch(e){
-  const message=e?.name==="AbortError"||e?.name==="TimeoutError"?"CryptoBot долго не отвечает. Проверь соединение и попробуй ещё раз.":(e.message||"Ошибка создания счёта");
-  status.textContent=message;toast(message);
- }finally{
-  clearTimeout(timeout);if(hintTimer)clearInterval(hintTimer);loading.hidden=true;loading.classList.remove('is-done');
-  button.disabled=false;button.textContent=button.dataset.originalText||"Перейти к оплате";delete button.dataset.originalText;
- }
-};
 function manualTopupAmount(){const raw=$("topupAmount").value.trim().replace(/\s/g,"").replace(",",".");return raw!==""&&Number.isFinite(Number(raw))?Number(raw):NaN;}
 function updateManualTopupInstructions(){const currency=$("topupManualView").dataset.currency||"KGS",box=$("topupPaymentInstructions");if(currency==="KGS"){box.innerHTML='<b>Как оплатить из Кыргызстана (KGS)</b><ol><li>Открой приложение любого банка Кыргызстана: O!Bank, MBank, Бакай и другие.</li><li>Выбери перевод на карту и введи номер карты O!Bank, указанный выше.</li><li>Проверь реквизиты и отправь перевод в сомах.</li></ol><p>Комиссия, если она есть, зависит от банка отправителя.</p>';}else{box.innerHTML='<b>Как оплатить из Казахстана (KZT)</b><ol><li>В Kaspi.kz (или другом банке РК) открой «Переводы» → «Международные переводы» → «На карту другого банка».</li><li>Введи номер карты O!Bank выше. Страна должна определиться автоматически — Кыргызстан.</li><li>Если банк запросит данные получателя, укажи имя и фамилию латиницей: <b>Aziz Kadyrov</b>.</li><li>Проверь сумму и комиссию, затем отправь перевод.</li></ol><div class="kds-topup-fee"><b>Комиссия:</b> Kaspi — 0,95%, минимум 200 ₸. В других банках тариф может отличаться.</div>';}}
 $("topupAmount").addEventListener("input",updateManualTopupInstructions);
