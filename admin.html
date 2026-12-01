@@ -1051,10 +1051,11 @@ document.getElementById("linkedAccountAdd").onclick=async()=>{
  }catch(e){msg.textContent="Ошибка: "+e.message;}finally{btn.disabled=false;}
 };
 let moderationQueueRows=[];
-const moderationCategoryLabels={advertising:"Возможная сторонняя реклама / увод за пределы KADZI",impersonation:"Имитация администрации / поддержки",targeted_insult:"Возможное адресное оскорбление",threat:"Возможная угроза",nickname_language:"Потенциально неподходящий никнейм"};
+const moderationCategoryLabels={external_link_review:"Внешняя ссылка / контакт — ручная проверка",advertising:"Подтверждаемый признак сторонней рекламы / увода за пределы KADZI",impersonation:"Имитация администрации / поддержки",targeted_insult:"Возможное адресное оскорбление",threat:"Возможная угроза",nickname_language:"Потенциально неподходящий никнейм"};
 const moderationContentLabels={nickname:"Никнейм",listing:"Объявление",chat:"Сообщение в чате"};
 function moderationQueueRuleSummary(x){
- if(x.category==="advertising")return "Подтверждение: бессрочная полная блокировка аккаунта во всех сервисах KADZI STORE.";
+ if(x.category==="external_link_review")return "Ссылка не входит в автоматически разрешённый список, содержит внешние контакты или требует проверки принадлежности. Сам сигнал не означает доказанную рекламу. Проверь адрес и содержимое вручную, затем выбери: закрыть без нарушения, оставить предупреждение или применить ограничение.";
+ if(x.category==="advertising")return "Подтверждённая сторонняя реклама или сознательный перевод сделки за пределы KADZI. При подтверждении действует пункт 6.7 правил: бессрочная блокировка.";
  if(x.content_type==="nickname"&&["nickname_language","impersonation"].includes(x.category)){
   if(x.profile?.nickname_moderation_retry_used_at)return "Повторное неподходящее имя после дополнительной попытки: ник будет заменён на user_… и маркетплейс заблокирован на 7 дней.";
   if(x.profile?.nickname_moderation_retry_available)return "Дополнительная попытка уже выдана. Следующий неподходящий ник приведёт к принудительной замене и бану маркетплейса на 7 дней.";
@@ -1069,22 +1070,74 @@ function moderationQueueRuleSummary(x){
 async function loadModerationQueue(){
  const out=document.getElementById("moderationQueueList"),count=document.getElementById("moderationQueueCount"),btn=document.getElementById("moderationQueueRefresh");
  if(!out)return;out.innerHTML='<div class="notice">Загружаю очередь модерации…</div>';if(btn)btn.disabled=true;
- try{const d=await api("POST",{action:"list_moderation_queue"});moderationQueueRows=d.flags||[];if(count)count.textContent="Ожидают проверки: "+moderationQueueRows.length;
-  out.innerHTML=moderationQueueRows.length?moderationQueueRows.map(x=>{const u=x.user||{},p=x.profile||{},name=p.seller_nickname||u.first_name||"Пользователь",kadzi=formatAdminKadziId(x.user_id),terms=(x.matched_terms||[]).join(" · "),summary=moderationQueueRuleSummary(x);return '<article class="market-admin-card" style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(moderationCategoryLabels[x.category]||x.category)+'</b><span class="status">'+esc(x.severity||"medium")+'</span></div><p>'+esc(moderationContentLabels[x.content_type]||x.content_type)+' · '+esc(name)+' · '+esc(kadzi)+' · TG '+esc(u.telegram_user_id||"—")+'</p><p class="muted">Обнаружено: '+new Date(x.created_at).toLocaleString("ru-RU")+' · '+esc(terms)+'</p><p class="muted" style="border-left:2px solid var(--accent,#e0a14a);padding-left:9px">'+esc(summary)+'</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#090d14;padding:10px;border-radius:10px">'+esc(x.content_excerpt||"")+'</pre><div class="market-admin-actions"><button data-mod-review="dismissed" data-mod-id="'+esc(x.id)+'">Не нарушение</button><button class="warn" data-mod-review="confirmed" data-mod-id="'+esc(x.id)+'">Подтвердить и применить меру</button></div></article>';}).join(''):'<div class="notice">Нет контента, ожидающего проверки.</div>';
- }catch(e){out.innerHTML='<div class="notice error">Не удалось загрузить очередь: '+esc(e.message)+'</div>';if(count)count.textContent="";}finally{if(btn)btn.disabled=false;}
+ try{
+  const d=await api("POST",{action:"list_moderation_queue"});moderationQueueRows=d.flags||[];
+  if(count)count.textContent="Ожидают проверки: "+moderationQueueRows.length;
+  out.innerHTML=moderationQueueRows.length?moderationQueueRows.map(x=>{
+   const u=x.user||{},p=x.profile||{},name=p.seller_nickname||u.first_name||"Пользователь",kadzi=formatAdminKadziId(x.user_id),terms=(x.matched_terms||[]).join(" · "),summary=moderationQueueRuleSummary(x);
+   const actions=x.category==="external_link_review"
+    ? `<div class="market-admin-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+       <button data-mod-review="dismissed" data-mod-id="${esc(x.id)}">Не нарушение</button>
+       <button data-mod-review="warned" data-mod-id="${esc(x.id)}">Оставить предупреждение</button>
+       <select data-mod-sanction style="min-width:220px;max-width:100%;flex:1 1 220px">
+        <option value="" selected disabled>Выбери меру</option>
+        <option value="block_chat:24">Запрет чата · 1 день</option>
+        <option value="block_chat:168">Запрет чата · 7 дней</option>
+        <option value="block_buying:24">Запрет покупок · 1 день</option>
+        <option value="block_buying:168">Запрет покупок · 7 дней</option>
+        <option value="block_selling:24">Запрет продаж · 1 день</option>
+        <option value="block_selling:168">Запрет продаж · 7 дней</option>
+        <option value="block_marketplace:24">Блокировка маркетплейса · 1 день</option>
+        <option value="block_marketplace:168">Блокировка маркетплейса · 7 дней</option>
+        <option value="block_marketplace:720">Блокировка маркетплейса · 30 дней</option>
+        <option value="block_financial:24">Финансовые операции · 1 день</option>
+        <option value="block_financial:168">Финансовые операции · 7 дней</option>
+        <option value="block_all_operations:0">Все сервисы KADZI · бессрочно</option>
+       </select>
+       <button class="warn" data-mod-sanction-apply="${esc(x.id)}">Применить меру</button>
+      </div>`
+    : `<div class="market-admin-actions"><button data-mod-review="dismissed" data-mod-id="${esc(x.id)}">Не нарушение</button><button class="warn" data-mod-review="confirmed" data-mod-id="${esc(x.id)}">Подтвердить и применить меру</button></div>`;
+   return `<article class="market-admin-card" style="margin:9px 0">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(moderationCategoryLabels[x.category]||x.category)}</b><span class="status">${esc(x.severity||"medium")}</span></div>
+    <p>${esc(moderationContentLabels[x.content_type]||x.content_type)} · ${esc(name)} · ${esc(kadzi)} · TG ${esc(u.telegram_user_id||"—")}</p>
+    <p class="muted">Обнаружено: ${new Date(x.created_at).toLocaleString("ru-RU")} · ${esc(terms)}</p>
+    <p class="muted" style="border-left:2px solid var(--accent,#e0a14a);padding-left:9px">${esc(summary)}</p>
+    <pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#090d14;padding:10px;border-radius:10px">${esc(x.content_excerpt||"")}</pre>${actions}
+   </article>`;
+  }).join(''):'<div class="notice">Нет контента, ожидающего проверки.</div>';
+ }catch(e){out.innerHTML='<div class="notice error">Не удалось загрузить очередь: '+esc(e.message)+'</div>';if(count)count.textContent="";}
+ finally{if(btn)btn.disabled=false;}
 }
 document.getElementById("moderationQueueRefresh")?.addEventListener("click",loadModerationQueue);
 document.getElementById("moderationQueueList")?.addEventListener("click",async e=>{
+ const apply=e.target.closest("[data-mod-sanction-apply]");
+ if(apply){
+  const flagId=apply.dataset.modSanctionApply,row=moderationQueueRows.find(x=>x.id===flagId),card=apply.closest(".market-admin-card"),picker=card?.querySelector("[data-mod-sanction]"),choice=String(picker?.value||"");
+  if(!row||!choice){alert("Сначала выбери меру.");return;}
+  const [sanction_type,durationRaw]=choice.split(":");
+  const duration_hours=Number(durationRaw);
+  const label=picker.options[picker.selectedIndex]?.textContent||choice;
+  const note=prompt("Укажи доказательства и основание выбранной меры:","Проверено вручную: ");
+  if(note===null)return;if(note.trim().length<3){alert("Укажи основание не короче 3 символов.");return;}
+  if(!confirm("Применить выбранную меру?\n\n"+label+"\n\nПользователю будет назначено это ограничение."))return;
+  apply.disabled=true;
+  try{
+   const result=await api("POST",{action:"resolve_moderation_flag",flag_id:flagId,decision:"sanction",sanction_type,duration_hours,note});
+   await loadModerationQueue();alert(result.message||"Мера применена.");
+  }catch(err){alert(err.message);apply.disabled=false;}
+  return;
+ }
  const review=e.target.closest("[data-mod-review]");if(!review)return;
  const row=moderationQueueRows.find(x=>x.id===review.dataset.modId);if(!row)return;
  const decision=review.dataset.modReview;
- const note=prompt(decision==="confirmed"?"Подтверди нарушение и укажи доказательства/контекст:":"Комментарий к закрытию сигнала (необязательно):",decision==="confirmed"?"Проверено вручную: ":"");
+ const defaultNote=decision==="warned"?"Предупреждение после ручной проверки: ":decision==="confirmed"?"Проверено вручную: ":"";
+ const note=prompt(decision==="confirmed"?"Подтверди нарушение и укажи доказательства/контекст:":decision==="warned"?"Комментарий к предупреждению (без блокировки):":"Комментарий к закрытию сигнала (необязательно):",defaultNote);
  if(note===null)return;
- if(decision==="confirmed"&&note.trim().length<3){alert("Укажи основание подтверждения.");return;}
- const summary=moderationQueueRuleSummary(row);
- if(!confirm(decision==="confirmed"?"Подтвердить нарушение?\n\n"+summary+"\n\nПосле подтверждения соответствующая мера будет применена автоматически.":"Отметить сигнал как не нарушение? Санкция не будет применена."))return;
+ if((decision==="confirmed"||decision==="warned")&&note.trim().length<3){alert("Укажи основание не короче 3 символов.");return;}
+ const summary=decision==="warned"?"Оставить предупреждение без блокировки и без ограничения функций.":moderationQueueRuleSummary(row);
+ if(!confirm(decision==="confirmed"?"Подтвердить нарушение?\n\n"+summary+"\n\nПосле подтверждения соответствующая мера будет применена автоматически.":decision==="warned"?"Завершить проверку и оставить только предупреждение?\n\nСанкция и блокировка применяться не будут.":"Отметить сигнал как не нарушение? Санкция не будет применена."))return;
  review.disabled=true;
- try{const result=await api("POST",{action:"resolve_moderation_flag",flag_id:row.id,decision,note});await loadModerationQueue();if(decision==="confirmed")alert(result.message||"Нарушение подтверждено, мера применена.");}
+ try{const result=await api("POST",{action:"resolve_moderation_flag",flag_id:row.id,decision,note});await loadModerationQueue();if(decision!=="dismissed")alert(result.message||"Проверка завершена.");}
  catch(err){alert(err.message);review.disabled=false;}
 });
 document.getElementById("sanctionsTab").onclick=()=>{showAdminSection("sanctionsSection");loadModerationQueue();};
