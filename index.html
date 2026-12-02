@@ -897,6 +897,22 @@ header{background:linear-gradient(110deg,#0b0a11f5,#17101af2)!important}
 #home #kdsPublicStats .kds-public-stats-head{color:#e0b4bb!important}
 #home #kdsPublicStats .kds-public-stat{background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(80,8,18,.13))!important}
 </style>
+
+
+<style id="kds-market-search-and-balance-parity-2026-12-02">
+#market .kds-market-lots-head{gap:8px;min-width:0}
+#market .kds-market-lots-head>div{flex:0 0 auto;min-width:0}
+#market .kds-market-lots-head .kds-market-search{flex:1 1 0;width:0;min-width:0;max-width:none;box-sizing:border-box;margin:0;padding:9px 10px;font-size:10px;white-space:nowrap}
+#market .kds-market-lots-head .kds-market-search::placeholder{opacity:1;white-space:nowrap;color:#929baa}
+#market .kds-market-detail .kds-market-balance-preview{display:grid;gap:10px;margin:13px 0 0;padding:14px;border:1px solid #26372d;border-radius:15px;background:#080b0a;color:#d8e4dc;box-sizing:border-box}
+#market .kds-market-detail .kds-market-balance-preview>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:12px 13px;border:1px solid #202923;border-radius:12px;background:#111513;font-size:13px;line-height:1.35;box-sizing:border-box}
+#market .kds-market-detail .kds-market-balance-preview>div span{flex:1 1 auto;min-width:0;color:#b8c4bd;font-weight:650}
+#market .kds-market-detail .kds-market-balance-preview>div b{flex:0 1 auto;min-width:0;max-width:58%;color:#e6eee9;font-size:16px;font-weight:850;text-align:right;line-height:1.2;overflow-wrap:anywhere}
+#market .kds-market-detail .kds-market-balance-preview .after b{color:#38e879;text-shadow:0 0 10px #38e87922}
+#market .kds-market-detail .kds-market-balance-preview .after.insufficient{border-color:#4a2424;background:#160d0d}
+#market .kds-market-detail .kds-market-balance-preview .after.insufficient b{color:#ff5252;text-shadow:none}
+@media(max-width:480px){#market .kds-market-detail .kds-market-balance-preview{padding:11px;gap:8px}#market .kds-market-detail .kds-market-balance-preview>div{padding:11px 10px;font-size:12px}#market .kds-market-detail .kds-market-balance-preview>div b{font-size:15px;max-width:55%}}
+</style>
 </head>
 <body>
 <div id="kdsBoot" role="status" aria-live="polite">
@@ -970,7 +986,7 @@ header{background:linear-gradient(110deg,#0b0a11f5,#17101af2)!important}
   <div class="kds-market-section-head"><h3>Подкатегории</h3></div>
   <div class="kds-market-categories" id="kdsMarketCategories"></div>
   <button class="primary kds-market-sell-cta" id="kdsMarketSellFromGame" type="button">＋ Выставить на продажу</button>
-  <div class="kds-market-lots-head"><div><h3 id="kdsMarketLotsTitle">Лоты</h3><small id="kdsMarketLotsCount"></small></div><input class="kds-market-search" id="kdsMarketLotSearch" placeholder="Поиск по лотам и описанию..."></div>
+  <div class="kds-market-lots-head"><div><h3 id="kdsMarketLotsTitle">Лоты</h3><small id="kdsMarketLotsCount"></small></div><input class="kds-market-search" id="kdsMarketLotSearch" placeholder="Поиск по лотам и описанию..." aria-label="Поиск по лотам и описанию" title="Поиск по лотам и описанию"></div>
   <div class="kds-market-filters"><label class="kds-market-online-filter" id="kdsMarketOnlineOnlyWrap"><span><b>Только продавцы онлайн</b><small>Показывать продавцов онлайн</small></span><input id="kdsMarketOnlineOnly" type="checkbox"><i aria-hidden="true"></i></label><label class="kds-market-online-filter" id="kdsMarketAutoOnlyWrap" hidden><span><b>Автоматическая доставка</b><small>Только лоты с автоматической выдачей</small></span><input id="kdsMarketAutoOnly" type="checkbox"><i aria-hidden="true"></i></label><div class="kds-market-sort-label"><span>Сортировка</span><div class="kds-market-select-wrap" id="kdsMarketSortWrap"><button type="button" class="kds-market-select-trigger" id="kdsMarketSortTrigger" aria-expanded="false">В разброс <span aria-hidden="true">⌄</span></button><div class="kds-market-select-popover" id="kdsMarketSortPopover" hidden><button type="button" data-sort-value="random" class="active">В разброс</button><button type="button" data-sort-value="cheap">Сначала дешёвые</button><button type="button" data-sort-value="expensive">Сначала дорогие</button></div><select id="kdsMarketLotSort" hidden aria-hidden="true" tabindex="-1"><option value="random">В разброс</option><option value="cheap">Сначала дешёвые</option><option value="expensive">Сначала дорогие</option></select></div></div></div>
   <div id="kdsStandoffBuyerFilters" class="kds-standoff-meta buyer-meta" hidden></div>
   <div class="kds-market-lots" id="kdsMarketLots"></div>
