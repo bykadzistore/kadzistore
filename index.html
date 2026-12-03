@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- KADZI STORE TMA V26 INTEGRATION: website account linking, Stars-only top-ups, website-only withdrawals -->
 <!-- KADZI STORE V15.13.12: Telegram guest top-up protection and registration CTA -->
 <!-- KADZI STORE V15.13.08: server picker search opens on tap -->
 <!-- KADZI STORE V15.13.04 — STORE UPDATE STATUS & DISCOUNTS -->
@@ -10,49 +11,77 @@
 <meta name="theme-color" content="#090a0d">
 <title>KADZI STORE</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script id="kds-telegram-link-status-v1">
+<script id="kds-telegram-link-status-v2">
 (()=>{
- const initData=String(window.Telegram?.WebApp?.initData||"").trim();
+ const endpoint="https://vpuaihznkswrpsqxgcvm.supabase.co/functions/v1/kds-telegram-link-status";
+ const apiKey="sb_publishable_MwVrOiMsgKJU5XBNaAsy_Q_xeE-kY9P";
  window.__kdsTelegramLinked=false;
- window.__kdsTelegramLinkCheck=(async()=>{
-   if(!initData){window.__kdsTelegramLinked=false;return false;}
-   try{
-     const response=await fetch("https://vpuaihznkswrpsqxgcvm.supabase.co/functions/v1/kds-telegram-link-status",{
-       method:"POST",cache:"no-store",headers:{
-         "Content-Type":"application/json",
-         "apikey":"sb_publishable_MwVrOiMsgKJU5XBNaAsy_Q_xeE-kY9P",
-         "X-Telegram-Init-Data":initData
-       },body:"{}"
-     });
-     const data=await response.json().catch(()=>({}));
-     window.__kdsTelegramLinked=response.ok&&data.linked===true;
-   }catch(_){window.__kdsTelegramLinked=false;}
-   if(!window.__kdsTelegramLinked){
-     document.documentElement.classList.add("kds-tma-guest");
-     const show=()=>{
-       const header=document.querySelector("#app > header")||document.querySelector("header");
-       if(header&&!document.getElementById("kdsTelegramGuestBanner")){
-         const banner=document.createElement("div");
-         banner.id="kdsTelegramGuestBanner";
-         banner.className="kds-tma-guest-banner";
-         banner.innerHTML='<b>Гостевой просмотр</b><span>Каталог, товары, категории, лоты и публичные профили доступны. Для покупок и финансовых действий нужен аккаунт.</span><button type="button" class="kds-tma-site-link" data-kds-register>Зарегистрироваться</button>';
-         header.insertAdjacentElement("afterend",banner);
+ let request=null;
+ let reloadedAfterLink=false;
+ const showGuest=()=>{
+   document.documentElement.classList.add("kds-tma-guest");
+   const show=()=>{
+     const header=document.querySelector("#app > header")||document.querySelector("header");
+     if(header&&!document.getElementById("kdsTelegramGuestBanner")){
+       const banner=document.createElement("div");
+       banner.id="kdsTelegramGuestBanner";
+       banner.className="kds-tma-guest-banner";
+       banner.innerHTML='<b>Гостевой просмотр</b><span>Каталог, товары, категории, лоты и публичные профили доступны. Для покупок и финансовых действий войди или зарегистрируйся, затем подключи Telegram к аккаунту.</span><div class="kds-tma-auth-actions"><button type="button" class="kds-tma-site-link" data-kds-auth-mode="register">Зарегистрироваться</button><button type="button" class="kds-tma-site-link kds-tma-login-link" data-kds-auth-mode="login">Войти</button></div>';
+       header.insertAdjacentElement("afterend",banner);
+     }
+   };
+   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show,{once:true});else show();
+ };
+ const hideGuest=()=>{
+   document.documentElement.classList.remove("kds-tma-guest");
+   document.getElementById("kdsTelegramGuestBanner")?.remove();
+ };
+ const refresh=(initial=false)=>{
+   if(request)return request;
+   request=(async()=>{
+     const initData=String(window.Telegram?.WebApp?.initData||"").trim();
+     if(!initData){window.__kdsTelegramLinked=false;showGuest();return false;}
+     const wasLinked=window.__kdsTelegramLinked===true;
+     try{
+       const response=await fetch(endpoint,{
+         method:"POST",cache:"no-store",headers:{
+           "Content-Type":"application/json",
+           "apikey":apiKey,
+           "X-Telegram-Init-Data":initData
+         },body:"{}"
+       });
+       const data=await response.json().catch(()=>({}));
+       window.__kdsTelegramLinked=response.ok&&data.linked===true;
+     }catch(_){window.__kdsTelegramLinked=false;}
+     if(window.__kdsTelegramLinked){
+       hideGuest();
+       if(!initial&&!wasLinked&&window.__kdsTelegramTmaReady&&!reloadedAfterLink){
+         reloadedAfterLink=true;
+         window.location.reload();
        }
-     };
-     if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show,{once:true});else show();
-   }
-   return window.__kdsTelegramLinked;
- })();
+     }else showGuest();
+     return window.__kdsTelegramLinked;
+   })().finally(()=>{request=null;});
+   return request;
+ };
+ window.__kdsRefreshTelegramLinkStatus=()=>refresh(false);
+ window.__kdsTelegramLinkCheck=refresh(true);
+ const refreshWhenActive=()=>{if(!document.hidden)refresh(false);};
+ document.addEventListener("visibilitychange",refreshWhenActive);
+ window.addEventListener("focus",refreshWhenActive);
+ window.addEventListener("pageshow",refreshWhenActive);
 })();
 </script>
-<style id="kds-tma-guest-mode-style-v1">
-.kds-tma-guest-banner{display:flex;flex-direction:column;gap:3px;margin:10px 15px 4px;padding:10px 12px;border:1px solid #343b49;border-radius:13px;background:linear-gradient(120deg,#191e28,#11151c);color:#aeb7c6;font-size:11px;line-height:1.45}
+<style id="kds-tma-guest-mode-style-v2">
+.kds-tma-guest-banner{display:flex;flex-direction:column;gap:5px;margin:10px 15px 4px;padding:10px 12px;border:1px solid #343b49;border-radius:13px;background:linear-gradient(120deg,#191e28,#11151c);color:#aeb7c6;font-size:11px;line-height:1.45}
 .kds-tma-guest-banner b{color:#f5f6fa;font-size:12px}
-.kds-tma-site-link{align-self:flex-start;margin-top:5px;padding:7px 10px;border:1px solid #28533f;border-radius:9px;background:#12251d;color:#49e8aa;text-decoration:none;font-size:11px;font-weight:850};cursor:pointer
+.kds-tma-auth-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.kds-tma-site-link{padding:8px 11px;border:1px solid #28533f;border-radius:9px;background:#12251d;color:#49e8aa;text-decoration:none;font-size:11px;font-weight:850;cursor:pointer}
+.kds-tma-site-link.kds-tma-login-link{border-color:#596274;background:#202632;color:#f5f6fa}
 .kds-tma-guest .balance{opacity:.75}
 .kds-tma-guest-note{margin:10px 0;padding:14px;border:1px solid #343b49;border-radius:14px;background:linear-gradient(135deg,#191e28,#11151c);color:#e8ebf2}
 .kds-tma-guest-note p{margin:6px 0 10px;color:#aeb7c6;font-size:12px;line-height:1.5}
-.kds-tma-guest-note a{display:inline-block;padding:8px 11px;border:1px solid #28533f;border-radius:9px;background:#12251d;color:#49e8aa;text-decoration:none;font-weight:800}
+.kds-tma-guest-note .kds-tma-auth-actions{margin-top:10px}
 </style>
 <style>
 :root{color-scheme:dark;--bg:#090a0d;--panel:#151820;--line:#2b303b;--txt:#f5f6fa;--muted:#9ba3b1;--red:#f33d52;--green:#49e8aa}
@@ -1120,22 +1149,11 @@ header{background:linear-gradient(110deg,#0b0a11f5,#17101af2)!important}
   <section id="topupMethodHome" class="kds-topup-view">
     <p class="muted" style="font-size:12px;margin:10px 0 13px">В Telegram пополнение доступно только через Telegram Stars.</p>
     <div class="kds-topup-method-list">
-      <button type="button" class="pay-option kds-topup-method" data-topup-method="sbp" hidden aria-hidden="true" tabindex="-1"><span class="kds-topup-method-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h13.5a3.5 3.5 0 0 1 0 7H8"/><path d="m11 11-3 4 3 4"/><path d="M20 5H6a3 3 0 0 0-3 3v8"/></svg></span><span class="kds-topup-method-copy"><strong>СБП</strong><small>⚡ Моментальное пополнение</small></span><span class="kds-topup-method-arrow">›</span></button>
-      <button type="button" class="pay-option kds-topup-method" data-topup-method="crypto" hidden aria-hidden="true" tabindex="-1"><span class="kds-topup-method-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 7.5h4.1a2.2 2.2 0 0 1 0 4.4H9zm0 4.4h4.8a2.3 2.3 0 0 1 0 4.6H9zM11 5.5v13M14 5.5v1.7M14 16.8v1.7"/></svg></span><span class="kds-topup-method-copy"><strong>Криптовалюта</strong><small>⚡ Моментальное пополнение</small></span><span class="kds-topup-method-arrow">›</span></button>
+      
+      
       <button type="button" class="pay-option kds-topup-method kds-topup-stars-method" data-topup-method="stars"><span class="kds-topup-method-icon kds-stars-icon" aria-hidden="true"><svg viewBox="0 0 40 40" role="presentation"><defs><linearGradient id="kdsStarGold" x1="5" y1="3" x2="34" y2="37" gradientUnits="userSpaceOnUse"><stop stop-color="#fff4b8"/><stop offset=".38" stop-color="#ffd66d"/><stop offset=".72" stop-color="#f4a62f"/><stop offset="1" stop-color="#c87818"/></linearGradient><linearGradient id="kdsStarEdge" x1="7" y1="4" x2="33" y2="35" gradientUnits="userSpaceOnUse"><stop stop-color="#fff8d7"/><stop offset="1" stop-color="#ffbf4f"/></linearGradient></defs><path d="m20 3.6 4.85 9.82 10.84 1.58-7.84 7.64 1.85 10.8L20 28.34l-9.7 5.1 1.85-10.8-7.84-7.64 10.84-1.58L20 3.6Z" fill="url(#kdsStarGold)" stroke="url(#kdsStarEdge)" stroke-width="1.35" stroke-linejoin="round"/><path d="m20 8.1 3.62 7.34 8.1 1.18-5.86 5.71 1.38 8.07L20 26.6l-7.24 3.8 1.38-8.07-5.86-5.71 8.1-1.18L20 8.1Z" fill="#fff1ad" opacity=".17"/><path d="m32.3 5.1.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8.8-2.4Z" fill="#fff0b0"/><circle cx="7.1" cy="28.5" r="1.25" fill="#ffd778"/></svg></span><span class="kds-topup-method-copy"><strong>Telegram Stars</strong><small>Пополнение баланса · 1 ⭐ = 0,90 ₽</small></span><span class="kds-topup-method-arrow">›</span></button>
 
-      <button type="button" class="pay-option kds-topup-method kds-topup-web-method" data-open-web-store>
-        <span class="kds-topup-method-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
-          </svg>
-        </span>
-        <span class="kds-topup-method-copy">
-          <strong>Открыть веб-магазин</strong>
-        </span>
-        <span class="kds-topup-method-arrow">↗</span>
-      </button>
+      
       
     </div>
   </section>
@@ -1295,7 +1313,7 @@ async function toggleCurrency(){if(displayCurrency==="RUB"){const b=$("currencyT
 function ratingCountLabel(count){const n=Math.abs(Number(count)||0),last=n%10,lastTwo=n%100;const word=(last===1&&lastTwo!==11)?"оценка":([2,3,4].includes(last)&&![12,13,14].includes(lastTwo)?"оценки":"оценок");return n+" "+word;}
 function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2500)}
 function headers(){const h={"Content-Type":"application/json"};if(window.__kdsTelegramLinked===true)h["X-Telegram-Init-Data"]=tg?.initData||"";return h}
-async function api(method,body,section,params){if(window.__kdsTelegramLinkCheck)await window.__kdsTelegramLinkCheck;if(window.__kdsTelegramLinked!==true&&method!=="GET")throw new Error("Сначала создай аккаунт на kadzistore.com и подключи Telegram.");const extra=new URLSearchParams();if(section)extra.set("section",section);if(params)for(const [k,v] of Object.entries(params))extra.set(k,String(v));const url=API+(extra.toString()?"&"+extra.toString():"");const r=await fetch(url,{method,headers:headers(),body:body?JSON.stringify(body):undefined});let d={};try{d=await r.json()}catch{}if(!r.ok){const messages={SUPPLIER_PRODUCT_NOT_LINKED:"Покупка временно недоступна. Попробуй позже.",SUPPLIER_OUT_OF_STOCK:"Товар временно недоступен. Деньги не списаны.",SUPPLIER_BALANCE_INSUFFICIENT:"Покупка временно недоступна. Деньги не списаны.",SUPPLIER_PRICE_CHANGED:"Цена товара изменилась. Проверь обновлённую цену и повтори покупку.",STORE_PRICE_CHANGED:"Цена KADZI STORE обновилась. Нажми «Купить» ещё раз, чтобы подтвердить её.",SUPPLIER_QUOTE_EXPIRED:"Проверка устарела. Повтори попытку.",SUPPLIER_QUOTE_REQUIRED:"Не удалось подтвердить покупку. Повтори попытку.",SUPPLIER_QUOTE_ALREADY_USED:"Проверка уже использована. Повтори попытку.",SUPPLIER_STOCK_UNKNOWN:"Не удалось проверить доступность товара. Деньги не списаны.",SUPPLIER_PRICE_UNKNOWN:"Не удалось проверить цену товара. Деньги не списаны.",SUPPLIER_BALANCE_UNKNOWN:"Покупка временно недоступна. Деньги не списаны.",SUPPLIER_MAPPING_CHANGED:"Не удалось подтвердить покупку. Повтори попытку.",SUPPLIER_API_KEY_NOT_CONFIGURED:"Покупка временно недоступна. Попробуй позже.",KDSBOT_KEYS_CERTIFICATES_ONLY:"Покупка временно недоступна. Деньги не списаны."};const errorCode=typeof d.error==="string"?d.error:"";const normalizedCode=errorCode.toUpperCase();const isUserBalanceInsufficient=!normalizedCode.includes("SUPPLIER")&&(/BALANCE/.test(normalizedCode)&&/(INSUFFICIENT|NOT_ENOUGH|LOW|SHORT)/.test(normalizedCode)||/недостаточно\s+(средств|баланс)|not enough (funds|balance)|insufficient (funds|balance)/i.test(String(d.message||d.details||errorCode)));const unifiedBalanceMessage="Недостаточно средств на балансе. Пополните баланс и попробуйте снова.";const errorMessage=isUserBalanceInsufficient?unifiedBalanceMessage:(messages[errorCode]||((normalizedCode.includes("SUPPLIER")||normalizedCode.includes("BRAIS"))?"Покупка временно недоступна. Деньги не списаны.":(errorCode||"Ошибка запроса")));const error=new Error(errorMessage);error.code=isUserBalanceInsufficient?"INSUFFICIENT_USER_BALANCE":errorCode;throw error;}return d}
+async function api(method,body,section,params){if(window.__kdsTelegramLinkCheck)await window.__kdsTelegramLinkCheck;if(String(method).toUpperCase()!=="GET"&&body?.action==="request_withdrawal")throw new Error("Вывод средств оформляется только на сайте KADZI STORE.");if(window.__kdsTelegramLinked!==true&&method!=="GET")throw new Error("Сначала войди или зарегистрируйся на kadzistore.com и подключи Telegram.");const extra=new URLSearchParams();if(section)extra.set("section",section);if(params)for(const [k,v] of Object.entries(params))extra.set(k,String(v));const url=API+(extra.toString()?"&"+extra.toString():"");const r=await fetch(url,{method,headers:headers(),body:body?JSON.stringify(body):undefined});let d={};try{d=await r.json()}catch{}if(!r.ok){const messages={SUPPLIER_PRODUCT_NOT_LINKED:"Покупка временно недоступна. Попробуй позже.",SUPPLIER_OUT_OF_STOCK:"Товар временно недоступен. Деньги не списаны.",SUPPLIER_BALANCE_INSUFFICIENT:"Покупка временно недоступна. Деньги не списаны.",SUPPLIER_PRICE_CHANGED:"Цена товара изменилась. Проверь обновлённую цену и повтори покупку.",STORE_PRICE_CHANGED:"Цена KADZI STORE обновилась. Нажми «Купить» ещё раз, чтобы подтвердить её.",SUPPLIER_QUOTE_EXPIRED:"Проверка устарела. Повтори попытку.",SUPPLIER_QUOTE_REQUIRED:"Не удалось подтвердить покупку. Повтори попытку.",SUPPLIER_QUOTE_ALREADY_USED:"Проверка уже использована. Повтори попытку.",SUPPLIER_STOCK_UNKNOWN:"Не удалось проверить доступность товара. Деньги не списаны.",SUPPLIER_PRICE_UNKNOWN:"Не удалось проверить цену товара. Деньги не списаны.",SUPPLIER_BALANCE_UNKNOWN:"Покупка временно недоступна. Деньги не списаны.",SUPPLIER_MAPPING_CHANGED:"Не удалось подтвердить покупку. Повтори попытку.",SUPPLIER_API_KEY_NOT_CONFIGURED:"Покупка временно недоступна. Попробуй позже.",KDSBOT_KEYS_CERTIFICATES_ONLY:"Покупка временно недоступна. Деньги не списаны."};const errorCode=typeof d.error==="string"?d.error:"";const normalizedCode=errorCode.toUpperCase();const isUserBalanceInsufficient=!normalizedCode.includes("SUPPLIER")&&(/BALANCE/.test(normalizedCode)&&/(INSUFFICIENT|NOT_ENOUGH|LOW|SHORT)/.test(normalizedCode)||/недостаточно\s+(средств|баланс)|not enough (funds|balance)|insufficient (funds|balance)/i.test(String(d.message||d.details||errorCode)));const unifiedBalanceMessage="Недостаточно средств на балансе. Пополните баланс и попробуйте снова.";const errorMessage=isUserBalanceInsufficient?unifiedBalanceMessage:(messages[errorCode]||((normalizedCode.includes("SUPPLIER")||normalizedCode.includes("BRAIS"))?"Покупка временно недоступна. Деньги не списаны.":(errorCode||"Ошибка запроса")));const error=new Error(errorMessage);error.code=isUserBalanceInsufficient?"INSUFFICIENT_USER_BALANCE":errorCode;throw error;}return d}
 function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("[data-go]").forEach(x=>x.classList.toggle("active",x.dataset.go===id));document.body.classList.toggle("kds-market-open",id==="market");window.scrollTo(0,0);if(id==="notifications")loadNotificationPage(0,true);if(id==="home"||id==="market"&&$("kdsMarketHome")?.classList.contains("active"))loadPublicStats();}
 function kdsPurchaseState(mode,title,subtitle){let el=$("kdsActionOverlay");if(!el){el=document.createElement("div");el.id="kdsActionOverlay";el.className="kds-action-overlay";el.innerHTML='<div class="kds-action-card"><div class="kds-action-symbol"></div><div class="kds-action-title"></div><div class="kds-action-subtitle"></div><div class="kds-action-progress" aria-hidden="true"></div></div>';document.body.appendChild(el);}el.className="kds-action-overlay "+mode;el.querySelector(".kds-action-title").textContent=title;el.querySelector(".kds-action-subtitle").textContent=subtitle;requestAnimationFrame(()=>el.classList.add("show"))}
 function kdsHidePurchaseState(){const el=$("kdsActionOverlay");if(el)el.classList.remove("show")}
@@ -1447,22 +1465,24 @@ document.addEventListener("click",e=>{const rate=e.target.closest("[data-rate]")
 $("currencyToggle").onclick=toggleCurrency;$("closeProduct").onclick=()=>$("productModal").hidden=true;$("productModal").addEventListener("click",e=>{if(e.target===$("productModal"))$("productModal").hidden=true});
 $("backGames").onclick=()=>{selectedGame="Все игры";selectedSub="Все";selectedSubcategory="Все";selectedPlatform="Все";renderProducts();};$("search").addEventListener("input",renderProducts);$("miniBalance").onclick=()=>go("profile");
 function closeTopupModal(){$("topupModal").hidden=true;$("topupForm").hidden=true;$("topupSuccess").hidden=true;}
-function showGuestRegistrationMessage(){toast("Регистрационная форма пока не подключена. В гостевом режиме пополнение закрыто.");}
+function openKdsWebsiteAuth(mode="register"){
+ const url="https://kadzistore.com/";
+ const action=mode==="login"?"Войти":"Регистрация";
+ toast("На сайте KADZI STORE нажми «"+action+"». После входа открой Профиль → Уведомления → Подключить Telegram.");
+ try{if(tg&&typeof tg.openLink==="function")tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer");}
+ catch(_){window.location.href=url;}
+}
+function showGuestRegistrationMessage(){openKdsWebsiteAuth("register");}
 function showTopupView(view){["topupMethodHome","topupStarsView","topupPendingView","topupManualView"].forEach(id=>$(id).hidden=id!==view);if(view==="topupStarsView")updateStarsTopupQuote();}
 function setTopupCurrency(currency){const isKZT=currency==="KZT";$("topupCurrencyLabel").textContent=isKZT?"Казахстанский тенге (KZT)":"Кыргызский сом (KGS)";$("topupAmount").placeholder=isKZT?"Например, 5000":"Например, 500";document.querySelectorAll("[data-currency]").forEach(b=>b.classList.toggle("active",b.dataset.currency===currency));$("topupCurrencyMenu").hidden=true;$("topupCurrencyTrigger").setAttribute("aria-expanded","false");$("topupManualView").dataset.currency=currency;updateManualTopupInstructions();}
 $("topup").onclick=()=>{if(window.__kdsTelegramLinked!==true){showGuestRegistrationMessage();return;}$("topupSuccess").hidden=true;$("topupForm").hidden=false;$("topupModal").hidden=false;showTopupView("topupMethodHome");setTopupCurrency("KGS");};
-const webStoreEntry=document.querySelector("[data-open-web-store]");
-if(webStoreEntry)webStoreEntry.addEventListener("click",()=>{
-  const url="https://kadzistore.com/";
-  if(tg&&typeof tg.openLink==="function")tg.openLink(url);
-  else window.open(url,"_blank","noopener,noreferrer");
-});
 
-document.addEventListener("click",e=>{const register=e.target.closest("[data-kds-register]");if(register){e.preventDefault();showGuestRegistrationMessage();}});
+
+document.addEventListener("click",e=>{const auth=e.target.closest("[data-kds-auth-mode]");if(auth){e.preventDefault();openKdsWebsiteAuth(auth.dataset.kdsAuthMode||"register");return;}const register=e.target.closest("[data-kds-register]");if(register){e.preventDefault();showGuestRegistrationMessage();}});
 $("closeTopup").onclick=closeTopupModal;
 $("closeTopupSuccess").onclick=closeTopupModal;
 $("topupModal").addEventListener("click",e=>{if(e.target===$("topupModal"))closeTopupModal();});
-document.querySelectorAll("[data-topup-method]").forEach(btn=>btn.addEventListener("click",()=>{if(window.__kdsTelegramLinked!==true){showGuestRegistrationMessage();return;}const method=btn.dataset.topupMethod;if(method==="stars"){showTopupView("topupStarsView");}else if(method==="manual"){showTopupView("topupManualView");setTopupCurrency("KGS");}else{const sbp=method==="sbp";$("topupPendingTitle").textContent=sbp?"СБП пока недоступна":"Криптовалюта пока недоступна";$("topupPendingText").textContent=sbp?"Подключение СБП ещё не завершено. Сейчас оплатить этим способом нельзя.":"Криптовалютные платежи в Telegram недоступны.";showTopupView("topupPendingView");}}));
+document.querySelectorAll("[data-topup-method]").forEach(btn=>btn.addEventListener("click",()=>{if(window.__kdsTelegramLinked!==true){showGuestRegistrationMessage();return;}if(btn.dataset.topupMethod!=="stars"){toast("В Telegram доступно только пополнение через Telegram Stars.");return;}showTopupView("topupStarsView");}));
 function starsTopupAmount(){return Number($("topupStarsAmount").value);}
 function formatStarsRub(amount){return new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2}).format(amount)+" ₽";}
 function updateStarsTopupQuote(){const stars=starsTopupAmount(),valid=Number.isSafeInteger(stars)&&stars>=56&&stars<=111111;const rub=valid?stars*0.9:0;$("topupStarsRub").textContent=valid?formatStarsRub(rub):"—";const btn=$("createStarsTopupInvoice");btn.disabled=!valid||btn.dataset.busy==="1";btn.textContent=valid?"Оплатить "+stars.toLocaleString("ru-RU")+" ⭐":"Проверь количество Stars";}
@@ -1510,7 +1530,7 @@ $("notificationList").addEventListener("click",async e=>{const row=e.target.clos
 document.addEventListener("click",e=>{const trigger=e.target.closest("#certificateTrigger");if(trigger){const menu=$("certificateOptions");menu.hidden=!menu.hidden;trigger.setAttribute("aria-expanded",String(!menu.hidden));return;}const option=e.target.closest("[data-certificate-plan]");if(option){selectedCertificatePlanId=option.dataset.certificatePlan||"";$("certificateSelectedLabel").textContent=option.querySelector("span")?.textContent||"У меня уже есть / куплю позже";document.querySelectorAll(".certificate-option").forEach(x=>x.classList.toggle("active",x===option));$("certificateOptions").hidden=true;$("certificateTrigger").setAttribute("aria-expanded","false");return;}if(!e.target.closest("#certificateSelect")&&$("certificateOptions")){ $("certificateOptions").hidden=true;$("certificateTrigger")?.setAttribute("aria-expanded","false");}});
 window.addEventListener("scroll",()=>{if($("notifications").classList.contains("active")&&notificationHasMore&&!notificationLoading&&window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-500)loadNotificationPage(notificationOffset,false);},{passive:true});
 if(!tg?.initData){$("kdsBoot").hidden=true;$("app").style.display="none";document.querySelector(".nav").style.display="none";$("gate").style.display="flex";return}
-tg.ready();tg.expand();const hasCachedCatalog=hydrateStoreCatalogCache();function hideKdsBoot(){const boot=$("kdsBoot");if(!boot)return;$("kdsBootMessage").innerHTML="Витрина <span>готова к работе</span>";boot.classList.add("kdsBootOut");setTimeout(()=>boot.remove(),700);}async function prepareCurrency(){try{const saved=localStorage.getItem("kds_display_currency");if(saved==="USDT"){if(cachedUsdtRate()){displayCurrency="USDT";loadUsdtRubRate().then(()=>renderCurrency()).catch(()=>{});}else{try{await loadUsdtRubRate();}catch(e){if(!usdtRubRate)throw e;}displayCurrency="USDT";}}}catch(_){displayCurrency="RUB";}saveCurrency();renderCurrency();}async function finishKdsBoot(){prepareCurrency().catch(()=>{});if(hasCachedCatalog){hideKdsBoot();refresh().then(ok=>{if(ok)renderCurrency();}).catch(()=>{});return;}const ok=await refresh();if(ok){hideKdsBoot();}else{$("kdsBootMessage").textContent="Не удалось загрузить данные. Проверь соединение и повтори попытку.";$("kdsBootRetry").style.display="inline-flex";$("kdsBootRetry").disabled=false;}}$("kdsBootRetry").onclick=async()=>{$("kdsBootRetry").disabled=true;$("kdsBootRetry").textContent="Загружаем...";const ok=await refresh();if(ok){hideKdsBoot();}else{$("kdsBootRetry").disabled=false;}$("kdsBootRetry").textContent="Повторить загрузку";};finishKdsBoot();loadPublicStats();setInterval(async()=>{if(displayCurrency==="USDT"){try{await loadUsdtRubRate();renderCurrency();}catch(_){}}try{const d=await api("GET",null,"notifications",{offset:0,limit:30});state.unread_count=Number(d.unread_count??state.unread_count);updateNotificationBadge();state.notification_settings=d.notification_settings||state.notification_settings;}catch(_){ }},45000);
+tg.ready();tg.expand();window.__kdsTelegramTmaReady=true;const hasCachedCatalog=hydrateStoreCatalogCache();function hideKdsBoot(){const boot=$("kdsBoot");if(!boot)return;$("kdsBootMessage").innerHTML="Витрина <span>готова к работе</span>";boot.classList.add("kdsBootOut");setTimeout(()=>boot.remove(),700);}async function prepareCurrency(){try{const saved=localStorage.getItem("kds_display_currency");if(saved==="USDT"){if(cachedUsdtRate()){displayCurrency="USDT";loadUsdtRubRate().then(()=>renderCurrency()).catch(()=>{});}else{try{await loadUsdtRubRate();}catch(e){if(!usdtRubRate)throw e;}displayCurrency="USDT";}}}catch(_){displayCurrency="RUB";}saveCurrency();renderCurrency();}async function finishKdsBoot(){prepareCurrency().catch(()=>{});if(hasCachedCatalog){hideKdsBoot();refresh().then(ok=>{if(ok)renderCurrency();}).catch(()=>{});return;}const ok=await refresh();if(ok){hideKdsBoot();}else{$("kdsBootMessage").textContent="Не удалось загрузить данные. Проверь соединение и повтори попытку.";$("kdsBootRetry").style.display="inline-flex";$("kdsBootRetry").disabled=false;}}$("kdsBootRetry").onclick=async()=>{$("kdsBootRetry").disabled=true;$("kdsBootRetry").textContent="Загружаем...";const ok=await refresh();if(ok){hideKdsBoot();}else{$("kdsBootRetry").disabled=false;}$("kdsBootRetry").textContent="Повторить загрузку";};finishKdsBoot();loadPublicStats();setInterval(async()=>{if(displayCurrency==="USDT"){try{await loadUsdtRubRate();renderCurrency();}catch(_){}}try{const d=await api("GET",null,"notifications",{offset:0,limit:30});state.unread_count=Number(d.unread_count??state.unread_count);updateNotificationBadge();state.notification_settings=d.notification_settings||state.notification_settings;}catch(_){ }},45000);
 })();
 </script>
 <script>(()=>{
@@ -1553,14 +1573,15 @@ function presenceHtml(p){return presenceOnline(p)?'<span class="kds-presence onl
 function notifyStoreBalance(){if(m.user)window.dispatchEvent(new CustomEvent('kds:balance-updated',{detail:{balance_rub:m.user.balance_rub,topup_balance_rub:m.user.topup_balance_rub,earnings_balance_rub:m.user.earnings_balance_rub,frozen_balance_rub:m.user.frozen_balance_rub}}));}
 async function api(method='GET',body=null,section='bootstrap',params={},fetchOptions={}){
  if(window.__kdsTelegramLinkCheck)await window.__kdsTelegramLinkCheck;
- if(window.__kdsTelegramLinked!==true&&method!=='GET')throw new Error('Сначала создай аккаунт на kadzistore.com и подключи Telegram.');
+ if(String(method).toUpperCase()!=='GET'&&body?.action==='request_withdrawal')throw new Error('Вывод средств оформляется только на сайте KADZI STORE.');
+ if(window.__kdsTelegramLinked!==true&&method!=='GET')throw new Error('Сначала войди или зарегистрируйся на kadzistore.com и подключи Telegram.');
  const q=new URLSearchParams({section,...Object.fromEntries(Object.entries(params).filter(([,v])=>v!==undefined&&v!==null&&v!==''))});
  const requestHeaders={'Content-Type':'application/json'};if(window.__kdsTelegramLinked===true)requestHeaders['X-Telegram-Init-Data']=tg?.initData||'';
  const response=await fetch(API+'?'+q.toString(),{method,headers:requestHeaders,body:body?JSON.stringify(body):undefined,...fetchOptions});
  let data={};try{data=await response.json();}catch(_){}
  if(!response.ok)throw new Error(data.error||'Ошибка запроса к маркетплейсу');return data;
 }
-function guestMarketNotice(title,body){return `<div class="kds-tma-guest-note"><b>${esc(title)}</b><p>${esc(body)}</p><button type="button" class="kds-guest-register-action" data-kds-register>Зарегистрироваться</button></div>`;}
+function guestMarketNotice(title,body){return `<div class="kds-tma-guest-note"><b>${esc(title)}</b><p>${esc(body)}</p><div class="kds-tma-auth-actions"><button type="button" class="kds-tma-site-link" data-kds-auth-mode="register">Зарегистрироваться</button><button type="button" class="kds-tma-site-link kds-tma-login-link" data-kds-auth-mode="login">Войти</button></div></div>`;}
 function renderGuestMarketView(name){if(!m.isGuest)return;const map={buys:['kdsMarketBuyOrders','История покупок','Личные заказы появятся после входа. Каталог и карточки товаров доступны без регистрации.'],sales:['kdsMarketSalesOrders','История продаж','Личные продажи и сделки появятся после входа. Публичные лоты доступны в каталоге.'],profile:['kdsMarketOwnProfile','Профиль KADZI','В гостевом режиме личный профиль не создан. Публичные профили продавцов можно открыть из карточек лотов.'],finance:['kdsMarketFinanceBalance','Финансы','Можно просматривать раздел и условия операций. Для просмотра личного баланса и оформления финансовых действий войди в аккаунт.'],referrals:['kdsReferralCard','Медиа-программа','Условия участия доступны для ознакомления. Личная статистика и подключение программы доступны после входа.'],create:['kdsMarketListingForm','Создание объявления','Форму и правила можно просмотреть. Публикация и изменение лотов доступны после входа.']};const item=map[name];if(!item)return;const el=$(item[0]);if(el)el.innerHTML=guestMarketNotice(item[1],item[2]);if(name==='finance'){const panel=$('kdsMarketWithdrawalPanel');if(panel)panel.innerHTML=guestMarketNotice('Вывод средств','Условия вывода доступны для просмотра. Оформить заявку можно после входа.');const history=$('kdsMarketFinanceHistory');if(history)history.innerHTML=guestMarketNotice('История операций','Личная история операций появится после входа.');}}
 function showView(name){const ids={home:'kdsMarketHome',game:'kdsMarketGameView',detail:'kdsMarketDetailView',buys:'kdsMarketBuys',sales:'kdsMarketSales',profile:'kdsMarketProfile',referrals:'kdsMarketReferrals',publicProfile:'kdsMarketPublicProfile',finance:'kdsMarketFinance',create:'kdsMarketCreate',support:'kdsMarketSupport',rules:'kdsMarketRules'};for(const [key,id] of Object.entries(ids))$(id)?.classList.toggle('active',key===name);document.querySelectorAll('#kdsMarketMenu [data-market-view]').forEach(b=>b.classList.toggle('active',b.dataset.marketView===name));if(m.isGuest)renderGuestMarketView(name);if(name==='home'&&$('market')?.classList.contains('active'))loadPublicStats();}
 function gameButton(g,fav=false){return `<button class="${fav?'kds-market-game-fav':'kds-market-game-row'}" data-pick-game="${g.id}"><b>${esc(g.name)}</b>${fav?'<small>★ Часто выбираешь</small>':'<small>Выбрать →</small>'}</button>`;}
@@ -2171,7 +2192,7 @@ async function manageReview(id,operation,button){const o=m.orders.find(x=>x.id==
  $('kdsChatNotificationsToggle').onclick=toggleChatNotifications;$('kdsChatSend').onclick=sendMessage;$('kdsChatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});$('kdsChatMessages').addEventListener('click',async e=>{const retry=e.target.closest('[data-retry-message]');if(retry){const pending=m.chatOutbox.find(x=>x.client_message_id===retry.dataset.retryMessage);if(!pending||m.chatSending)return;m.chatSending=true;$('kdsChatSend').disabled=true;try{await sendPendingMessage(pending);}finally{m.chatSending=false;$('kdsChatSend').disabled=false;}return;}if(e.target.closest('#kdsChatRetry')&&m.chatGroup){showChatLoading();const ok=await refreshChatMessages(m.chatGroup.id,false,true);if(!ok)showChatError('Проверь соединение и попробуй ещё раз.');}});$('kdsChatBack').onclick=()=>{if(m.chatPoll)clearInterval(m.chatPoll);m.chatPoll=null;$('kdsChatRoom').classList.remove('show');$('chats').classList.remove('kds-chat-open');$('kdsChatList').style.display='grid';};
  $('kdsChatFile').addEventListener('change',async e=>{let f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/')||f.size>6*1024*1024){toast('Изображение должно быть до 6 МБ.');e.target.value='';return;}f=await compressChatImage(f);const base64=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.readAsDataURL(f);});m.chatImage={mime:f.type,base64};$('kdsChatAttachments').hidden=false;$('kdsChatAttachments').textContent='Фото готово к отправке';});
  $('kdsMarketSupportChat').onclick=()=>window.open('https://t.me/ByKadzi','_blank');
- document.addEventListener('click',e=>{const open=e.target.closest('[data-open-withdrawals]');if(!open)return;e.preventDefault();const url='https://www.kadzistore.com/';try{if(window.Telegram?.WebApp?.openLink)window.Telegram.WebApp.openLink(url);else window.open(url,'_blank','noopener,noreferrer');}catch(_){window.location.href=url;}});
+ document.addEventListener('click',e=>{const open=e.target.closest('[data-open-withdrawals]');if(!open)return;e.preventDefault();const url='https://kadzistore.com/profile';try{if(window.Telegram?.WebApp?.openLink)window.Telegram.WebApp.openLink(url);else window.open(url,'_blank','noopener,noreferrer');}catch(_){window.location.href=url;}});
  document.querySelectorAll('[data-go="market"]').forEach(b=>b.addEventListener('click',()=>{bootstrap().catch(()=>{});showView('home');}));
 document.querySelectorAll('[data-go="profile"]').forEach(b=>b.addEventListener('click',()=>{bootstrap().catch(e=>console.warn('KADZI profile identity:',e));}));document.querySelectorAll('[data-open-media-program]').forEach(b=>b.addEventListener('click',async()=>{goPage('market');try{await bootstrap();}catch(e){console.warn('Media program bootstrap failed',e);}showView('referrals');await loadReferralCard();}));document.querySelectorAll('[data-go="chats"]').forEach(b=>b.addEventListener('click',()=>{goPage('chats');$('kdsChatList').innerHTML='<div class="kds-chat-empty">Загружаем переписки…</div>';loadOrders().catch(e=>toast(e.message));bootstrap().then(()=>{if(m.orders.length)renderChats();}).catch(()=>{});}));
 }
