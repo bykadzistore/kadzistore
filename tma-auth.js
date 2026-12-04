@@ -17,6 +17,8 @@
   window.__kdsAuthSession = null;
   window.__kdsAuthProfile = null;
   window.__kdsTmaExistingTelegramSession = false;
+  window.__kdsTmaBootstrapData = null;
+  window.__kdsTmaAuthStatus = 'checking';
   document.documentElement.classList.add('kds-tma');
 
   function setGuest(guest) {
@@ -32,7 +34,12 @@
     }
   }
 
-  window.kdsMarkTmaAuthenticated = () => { setGuest(false); window.__kdsTmaExistingTelegramSession = true; };
+  window.kdsMarkTmaAuthenticated = () => {
+    setGuest(false);
+    window.__kdsTmaExistingTelegramSession = true;
+    window.__kdsTmaAuthStatus = 'authenticated';
+    try { window.dispatchEvent(new CustomEvent('kds:tma-authenticated')); } catch (_) {}
+  };
 
   function redirectToWebsite(mode = 'login') {
     const target = new URL(SITE_URL);
@@ -66,19 +73,24 @@
       });
       const data = await response.json().catch(() => ({}));
       if (response.ok && data?.user?.id) {
+        // Keep the verified bootstrap payload for the store's first refresh.
+        window.__kdsTmaBootstrapData = data;
         window.kdsMarkTmaAuthenticated();
         return true;
       }
       if (data?.privacy_update_required === true) {
         // A legal notice is a gate, not proof of an authenticated profile.
         window.kdsDevicePrivacyPending = true;
+        window.__kdsTmaAuthStatus = 'legal_pending';
         setGuest(true);
         return false;
       }
+      window.__kdsTmaAuthStatus = 'guest';
       return false;
     } catch (error) {
       console.warn('KDS TMA Telegram identity check:', error?.message || error);
       setGuest(true);
+      window.__kdsTmaAuthStatus = 'error';
       return false;
     }
   }
