@@ -1,5 +1,6 @@
 <!doctype html>
-<!-- KADZI STORE TELEGRAM MINI APP V26: website V26 interface with website-based login and registration. -->
+<!-- KADZI STORE TELEGRAM MINI APP V30: public statistics, Stars-only app top-ups, website-only withdrawals. -->
+<!-- V29 base retained: linked Telegram sign-in, legal pages, marketplace and Stars payment flow. -->
 <!-- KADZI STORE V23: three compact card zones; seller panel half-width; six lots per page; product photos only in detail view -->
 <!-- KADZI STORE V21: compact one-column lot cards; fixed action/price overflow; removed empty product-letter placeholder; full seller details preserved; six listings per page -->
 <!-- KADZI STORE V20: six listings per page, restored full marketplace card details; V19 admin TOTP retained; V16 avatar support preserved -->
@@ -1130,11 +1131,17 @@ header{box-sizing:border-box;width:100%;max-width:100%;min-width:0;gap:8px;overf
 <style id="kds-tma-overrides">
 /* Telegram-specific rules: Stars are the only top-up option in the Mini App. */
 html.kds-tma #topupMethodHome{display:none!important}
+html.kds-tma #topupInfoView,html.kds-tma #topupPendingView,html.kds-tma #topupManualView{display:none!important}
 html.kds-tma #topupMethodHome [data-topup-method]:not([data-topup-method="stars"]){display:none!important}
 html.kds-tma .kds-topup-back{display:none!important}
 html.kds-tma #kdsAuthGoogle{display:none!important}
+html:not(.kds-tma) #kdsTmaTopupWebsiteButton{display:none!important}
+html.kds-tma #kdsTmaTopupWebsiteButton{display:flex!important}
+html.kds-tma .kds-tma-site-wallet-action{width:100%;min-height:43px;display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 4px;padding:11px 13px;border:1px solid rgba(255,100,121,.38);border-radius:12px;background:linear-gradient(120deg,rgba(255,83,110,.20),rgba(201,43,75,.12));color:#ffe8ec;font-size:11px;font-weight:850;text-align:center}
 html.kds-tma .kds-tma-withdrawal-cta{margin:12px 0;padding:14px;border:1px solid rgba(243,61,82,.28);border-radius:14px;background:linear-gradient(135deg,rgba(243,61,82,.10),rgba(255,255,255,.025));color:#e6eaf1;font-size:12px;line-height:1.55}
-html.kds-tma .kds-tma-withdrawal-cta a{display:inline-flex;margin-top:9px;padding:9px 12px;border-radius:10px;background:linear-gradient(120deg,#ff536e,#c92b4b);color:#fff;text-decoration:none;font-weight:850}
+html.kds-tma .kds-tma-withdrawal-cta .kds-profile-withdraw-open{display:flex;width:100%;margin-top:10px}
+html.kds-tma .kds-withdrawal-form,html.kds-tma [data-withdrawal-card],html.kds-tma #kdsWithdrawalCryptoWrap,html.kds-tma #kdsWithdrawalSubmit,html.kds-tma [data-withdrawal-decision]{display:none!important}
+html.kds-tma #kdsMarketFinanceFilters [data-finance-filter="withdrawal"]{display:none!important}
 </style>
 </head>
 <body>
@@ -1439,6 +1446,7 @@ html.kds-tma .kds-tma-withdrawal-cta a{display:inline-flex;margin-top:9px;paddin
     <div class="kds-stars-total-row"><span>На баланс KADZI</span><strong id="topupStarsRub">90,00 ₽</strong></div>
     <p class="kds-stars-limits">Минимум 56 ⭐ · максимум 111 111 ⭐. Оплата проходит внутри Telegram.</p>
     <button type="button" class="primary kds-stars-pay-button" id="createStarsTopupInvoice">Оплатить 100 ⭐</button>
+    <button type="button" class="kds-tma-site-wallet-action" id="kdsTmaTopupWebsiteButton">Другие способы пополнения - перейти на сайт ↗</button>
     <p class="kds-stars-secure-note"><span aria-hidden="true">✓</span> Зачисление только после подтверждения оплаты Telegram</p>
   </section>
   <section id="topupPendingView" class="kds-topup-view" hidden>
@@ -1581,7 +1589,7 @@ html.kds-tma .kds-tma-withdrawal-cta a{display:inline-flex;margin-top:9px;paddin
 @media(min-width:700px){#support{max-width:760px;margin:0 auto}.kds-support-home{grid-template-columns:repeat(2,minmax(0,1fr))}.kds-support-thread{max-height:520px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./tma-auth.js?v=20261204-v29-auto-auth"></script>
+<script src="./tma-auth.js?v=20261204-v30-public-stats-wallet"></script>
 <script>
 (()=>{
 const tg=window.Telegram?.WebApp;
@@ -1731,16 +1739,41 @@ let kdsPublicStatsBusy=false;
 async function loadPublicStats(){
  const box=$("kdsPublicStats");if(kdsPublicStatsBusy)return;if(box)box.hidden=false;kdsPublicStatsBusy=true;
  try{
-  const r=await fetch("https://vpuaihznkswrpsqxgcvm.supabase.co/functions/v1/kds-public-stats",{method:"GET",headers:{apikey:"sb_publishable_MwVrOiMsgKJU5XBNaAsy_Q_xeE-kY9P",Accept:"application/json"},cache:"no-store",credentials:"omit"});
-  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"HTTP_"+r.status);
-  const stats=d?.stats&&typeof d.stats==="object"?d.stats:d;
-  const pick=(...keys)=>{for(const k of keys){const v=stats?.[k];if(v!==undefined&&v!==null&&v!==""&&Number.isFinite(Number(v)))return Number(v);}return null;};
-  const fields=[["kdsStatUsers",pick("users","users_count","total_users")],["kdsStatSales",pick("sales","sales_count","completed_sales")],["kdsStatProducts",pick("products","products_count","active_products")],["kdsStatWithdrawals",pick("withdrawals","withdrawals_count","withdrawal_count")]];
-  let updated=0;for(const [id,value] of fields){const el=$(id);if(el&&value!==null){el.textContent=Math.max(0,value).toLocaleString("ru-RU");updated++;}}
-  if(box){box.hidden=false;box.dataset.statsState=updated===4?"loaded":updated?"partial":"empty";}
-  const mediaPaid=pick("media_paid","mediaPaid");if($("kdsHomeMediaPaid")&&mediaPaid!==null)$("kdsHomeMediaPaid").textContent=mediaPaid.toLocaleString("ru-RU",{minimumFractionDigits:0,maximumFractionDigits:2})+" ₽";
- }catch(e){console.warn("KADZI public stats unavailable:",e?.message||e);if(box){box.hidden=false;box.dataset.statsState="error";}}
- finally{kdsPublicStatsBusy=false;}
+  const response=await fetch("https://vpuaihznkswrpsqxgcvm.supabase.co/functions/v1/kds-public-stats?v=25",{
+   method:"GET",mode:"cors",credentials:"omit",
+   headers:{apikey:"sb_publishable_MwVrOiMsgKJU5XBNaAsy_Q_xeE-kY9P",Accept:"application/json"},
+   cache:"no-store"
+  });
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload?.message||payload?.error||"HTTP_"+response.status);
+  // Accept the canonical {stats:{...}} response and safe wrapper variants.
+  const candidates=[payload?.stats,payload?.data?.stats,payload?.data,payload?.result,payload];
+  const pick=(...keys)=>{
+   for(const source of candidates){
+    if(!source||typeof source!=="object")continue;
+    const object=Array.isArray(source)?(source[0]||{}):source;
+    for(const key of keys){const value=object?.[key];if(value!==undefined&&value!==null&&value!==""&&Number.isFinite(Number(value)))return Number(value);}
+   }
+   return null;
+  };
+  const fields=[
+   ["kdsStatUsers",pick("users","users_count","total_users","totalUsers")],
+   ["kdsStatSales",pick("sales","sales_count","completed_sales","completedSales")],
+   ["kdsStatProducts",pick("products","products_count","active_products","activeProducts")],
+   ["kdsStatWithdrawals",pick("withdrawals","withdrawals_count","withdrawal_count","withdrawalCount")]
+  ];
+  let updated=0;
+  for(const [id,value] of fields){const element=$(id);if(element&&value!==null){element.textContent=Math.max(0,value).toLocaleString("ru-RU");updated++;}}
+  const formatRub=value=>Number(value||0).toLocaleString("ru-RU",{minimumFractionDigits:0,maximumFractionDigits:2})+" ₽";
+  const mediaPaid=pick("media_paid","mediaPaid","paid_media","media_paid_rub");
+  const mediaAccrued=pick("media_accrued","mediaAccrued","accrued_media","media_accrued_rub");
+  if($("kdsHomeMediaPaid")&&mediaPaid!==null)$("kdsHomeMediaPaid").textContent=formatRub(mediaPaid);
+  if($("kdsHomeMediaAccrued")&&mediaAccrued!==null)$("kdsHomeMediaAccrued").textContent=formatRub(mediaAccrued);
+  if(box){box.hidden=false;box.dataset.statsState=updated===4?"loaded":updated?"partial":"empty";box.dataset.mediaStatsState=mediaPaid!==null&&mediaAccrued!==null?"loaded":"partial";}
+ }catch(error){
+  console.warn("KADZI public stats unavailable:",error?.message||error);
+  if(box){box.hidden=false;box.dataset.statsState="error";}
+ }finally{kdsPublicStatsBusy=false;}
 }
 loadPublicStats();
 function kdsIsStatsHomeActive(){return $("home")?.classList.contains("active")===true||($("market")?.classList.contains("active")===true&&$("kdsMarketHome")?.classList.contains("active")===true);}
@@ -2655,7 +2688,7 @@ function renderFinance(){
  $('kdsMarketFinanceBalance').innerHTML=`<div class="kds-market-finance-summary"><div class="kds-finance-stat total"><small>Общий баланс</small><b>${rub(available+frozen)}</b></div><div class="kds-finance-stat"><small>Доступно для покупок</small><b>${rub(available)}</b></div><div class="kds-finance-stat"><small>Telegram Stars · только покупки</small><b>${rub(topup)}</b></div><div class="kds-finance-stat"><small>Заработок продавца · к выводу на сайте</small><b>${rub(earnings)}</b></div><div class="kds-finance-stat"><small>Медиа-вознаграждения · к выводу на сайте</small><b>${rub(otherEarnings)}</b></div><div class="kds-finance-stat"><small>На удержании</small><b>${rub(frozen)}</b></div></div>`;
  const panel=$('kdsMarketWithdrawalPanel');
  if(panel&&window.__kdsTmaMode===true){
-  panel.innerHTML='<div class="kds-tma-withdrawal-cta"><b>Вывод средств доступен на сайте.</b><br>В Telegram Mini App нельзя выбрать способ выплаты или отправить заявку. Открой сайт, чтобы продолжить.<br><a href="https://kadzistore.com/marketplace/finance" target="_blank" rel="noopener noreferrer">Перейти на сайт для вывода</a></div>';
+  panel.innerHTML='<div class="kds-tma-withdrawal-cta"><b>Вывод средств доступен только на сайте.</b><br>В Telegram Mini App оформление заявок и выбор способов выплаты отключены. Для вывода доступного заработка перейди на сайт.<button type="button" class="kds-profile-withdraw-open" data-open-withdrawals>Перейти на сайт для вывода <span>›</span></button></div>';
  }else if(panel){
   const statusLabel={pending:'В процессе',paid:'Успешно',rejected:'Отмена'};
   const withdrawalStatusColor={pending:'#f2c94c',paid:'#35d879',rejected:'#ff5b62'};
@@ -2831,7 +2864,7 @@ if(rateNote)rateNote.textContent=method==='gram_ton'?'Комиссия на вы
 }
 window.kdsInitWithdrawalForm=()=>{const wrap=$('kdsWithdrawalCryptoWrap'),group=$('kdsWithdrawalMethodGroup'),crypto=$('kdsWithdrawalCrypto');if(!wrap||!group||!crypto)return;updateWithdrawalMethod();updateWithdrawalEstimate();};loadWithdrawalRates();$('kdsMarketWithdrawalPanel').addEventListener('input',e=>{if(e.target.id==='kdsWithdrawalAmount')updateWithdrawalEstimate();});$('kdsMarketWithdrawalPanel').addEventListener('change',e=>{if(e.target.id==='kdsWithdrawalCrypto')$('kdsWithdrawalMethod').value=$('kdsWithdrawalCrypto').value;if(['kdsWithdrawalMethodGroup','kdsWithdrawalCrypto'].includes(e.target.id)){updateWithdrawalMethod();updateWithdrawalEstimate();}});$('kdsMarketWithdrawalPanel').addEventListener('focusin',e=>{if(e.target.id==='kdsWithdrawalAmount')updateWithdrawalEstimate();});window.kdsInitWithdrawalForm();
 // Removed duplicated USD-only withdrawal calculator calls; the unified withdrawal estimator above handles all methods and rates.
- $('kdsMarketWithdrawalPanel').addEventListener('click',async e=>{const toggle=e.target.closest('#kdsWithdrawalsToggle');if(toggle){const enabled=!m.withdrawalsEnabled;if(enabled&&!confirm('Включить возможность подачи заявок на вывод средств?'))return;toggle.disabled=true;try{await api('POST',{action:'set_withdrawals_enabled',enabled},'');toast(enabled?'Вывод средств включён':'Вывод средств отключён');await loadFinance();}catch(err){toast(err.message||'Не удалось изменить настройку.');toggle.disabled=false;}return;}if(e.target.closest('#kdsAdminLoadWithdrawals')){try{await loadAdminWithdrawals();toast('Заявки обновлены');}catch(err){toast(err.message);}return;}const decision=e.target.closest('[data-withdrawal-decision]');if(decision){const id=decision.dataset.withdrawalId,verdict=decision.dataset.withdrawalDecision;if(verdict==='paid'&&!confirm('Подтвердить, что выплата по заявке действительно выполнена?'))return;const note=prompt(verdict==='paid'?'Комментарий к успешной выплате (необязательно):':'Причина отмены заявки (необязательно):','')||'';decision.disabled=true;try{await api('POST',{action:'process_withdrawal',request_id:id,decision:verdict,admin_note:note},'');toast(verdict==='paid'?'Статус заявки: Успешно':'Статус заявки: Отмена');await loadFinance();}catch(err){toast(err.message||'Не удалось обработать заявку.');decision.disabled=false;}return;}const b=e.target.closest('#kdsWithdrawalSubmit');if(!b)return;const amount=Number(String($('kdsWithdrawalAmount').value||'').replace(',','.')),method=$('kdsWithdrawalMethod').value,details=method==='cryptobot'?String(m.user?.telegram_user_id||''):$('kdsWithdrawalDetails').value.trim();if(!Number.isFinite(amount)||amount<=0||Math.round(amount*100)!==amount*100){toast('Укажи корректную сумму.');return;}const minWithdrawal=method==='bank_kg'||method==='kaspi_kz'||method==='sbp'||method==='cryptobot'||method==='ltc'?100:(method==='usdt_bep20'||method==='usdt_trc20')?5/kdsRubUsdRate:100;if(amount<minWithdrawal){toast('Минимум для выбранного способа: '+Math.ceil(minWithdrawal)+' ₽ (ориентировочно).');return;}if(!['usdt_bep20','usdt_trc20','gram_ton'].includes(method)||details.length<5){toast('Проверь способ выплаты и реквизиты.');return;}if(method==='cryptobot'&&!/^\d{5,}$/.test(details)){toast('Не удалось получить Telegram ID из авторизованной сессии. Перезапусти приложение через Telegram.');return;}if(method==='sbp'){const digits=details.replace(/\D/g,'');const name=details.replace(/[+()\d\s-]/g,' ').trim().split(/\s+/).filter(Boolean);if(digits.length<10||name.length<2){toast('Для СБП укажи номер телефона и ФИО получателя.');return;}}if(method==='cryptobot'&&!/^(@?[A-Za-z0-9_]{5,}|[0-9]{5,})$/.test(details)){toast('Не удалось определить Telegram ID текущего аккаунта. Перезапусти KADZI STORE через Telegram.');return;}if(method==='kaspi_kz'){const digits=details.replace(/\D/g,'');const name=details.replace(/[+()\d\s-]/g,' ').trim().split(/\s+/).filter(Boolean);if(digits.length<10||name.length<2){toast('Для Kaspi укажи номер телефона и ФИО получателя (минимум имя и фамилия).');return;}}if(method==='usdt_bep20'&&!/^0x[a-fA-F0-9]{40}$/.test(details)){toast('Проверь адрес USDT BEP20: он должен начинаться с 0x и содержать 42 символа.');return;}if(method==='usdt_trc20'&&!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(details)){toast('Проверь адрес USDT TRC20: он должен начинаться с T и содержать 34 символа.');return;}if(method==='gram_ton'&&!/^(?:UQ|EQ)[A-Za-z0-9_-]{46}$/.test(details)){toast('Адрес Gram должен начинаться строго с UQ или EQ и содержать ровно 48 символов.');return;}b.disabled=true;b.textContent='Отправляем заявку…';try{await api('POST',{action:'request_withdrawal',amount_rub:amount,payout_method:method,payout_details:details},'');toast('Заявка на вывод отправлена.');await loadFinance();}catch(err){toast(err.message||'Не удалось отправить заявку.');b.disabled=false;b.textContent='Подать заявку на вывод';}});
+ $('kdsMarketWithdrawalPanel').addEventListener('click',async e=>{if(window.__kdsTmaMode===true&&e.target.closest('#kdsWithdrawalSubmit,[data-withdrawal-card],[data-withdrawal-gram-value],[data-withdrawal-crypto-value]')){e.preventDefault();return;}const toggle=e.target.closest('#kdsWithdrawalsToggle');if(toggle){const enabled=!m.withdrawalsEnabled;if(enabled&&!confirm('Включить возможность подачи заявок на вывод средств?'))return;toggle.disabled=true;try{await api('POST',{action:'set_withdrawals_enabled',enabled},'');toast(enabled?'Вывод средств включён':'Вывод средств отключён');await loadFinance();}catch(err){toast(err.message||'Не удалось изменить настройку.');toggle.disabled=false;}return;}if(e.target.closest('#kdsAdminLoadWithdrawals')){try{await loadAdminWithdrawals();toast('Заявки обновлены');}catch(err){toast(err.message);}return;}const decision=e.target.closest('[data-withdrawal-decision]');if(decision){const id=decision.dataset.withdrawalId,verdict=decision.dataset.withdrawalDecision;if(verdict==='paid'&&!confirm('Подтвердить, что выплата по заявке действительно выполнена?'))return;const note=prompt(verdict==='paid'?'Комментарий к успешной выплате (необязательно):':'Причина отмены заявки (необязательно):','')||'';decision.disabled=true;try{await api('POST',{action:'process_withdrawal',request_id:id,decision:verdict,admin_note:note},'');toast(verdict==='paid'?'Статус заявки: Успешно':'Статус заявки: Отмена');await loadFinance();}catch(err){toast(err.message||'Не удалось обработать заявку.');decision.disabled=false;}return;}const b=e.target.closest('#kdsWithdrawalSubmit');if(!b)return;const amount=Number(String($('kdsWithdrawalAmount').value||'').replace(',','.')),method=$('kdsWithdrawalMethod').value,details=method==='cryptobot'?String(m.user?.telegram_user_id||''):$('kdsWithdrawalDetails').value.trim();if(!Number.isFinite(amount)||amount<=0||Math.round(amount*100)!==amount*100){toast('Укажи корректную сумму.');return;}const minWithdrawal=method==='bank_kg'||method==='kaspi_kz'||method==='sbp'||method==='cryptobot'||method==='ltc'?100:(method==='usdt_bep20'||method==='usdt_trc20')?5/kdsRubUsdRate:100;if(amount<minWithdrawal){toast('Минимум для выбранного способа: '+Math.ceil(minWithdrawal)+' ₽ (ориентировочно).');return;}if(!['usdt_bep20','usdt_trc20','gram_ton'].includes(method)||details.length<5){toast('Проверь способ выплаты и реквизиты.');return;}if(method==='cryptobot'&&!/^\d{5,}$/.test(details)){toast('Не удалось получить Telegram ID из авторизованной сессии. Перезапусти приложение через Telegram.');return;}if(method==='sbp'){const digits=details.replace(/\D/g,'');const name=details.replace(/[+()\d\s-]/g,' ').trim().split(/\s+/).filter(Boolean);if(digits.length<10||name.length<2){toast('Для СБП укажи номер телефона и ФИО получателя.');return;}}if(method==='cryptobot'&&!/^(@?[A-Za-z0-9_]{5,}|[0-9]{5,})$/.test(details)){toast('Не удалось определить Telegram ID текущего аккаунта. Перезапусти KADZI STORE через Telegram.');return;}if(method==='kaspi_kz'){const digits=details.replace(/\D/g,'');const name=details.replace(/[+()\d\s-]/g,' ').trim().split(/\s+/).filter(Boolean);if(digits.length<10||name.length<2){toast('Для Kaspi укажи номер телефона и ФИО получателя (минимум имя и фамилия).');return;}}if(method==='usdt_bep20'&&!/^0x[a-fA-F0-9]{40}$/.test(details)){toast('Проверь адрес USDT BEP20: он должен начинаться с 0x и содержать 42 символа.');return;}if(method==='usdt_trc20'&&!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(details)){toast('Проверь адрес USDT TRC20: он должен начинаться с T и содержать 34 символа.');return;}if(method==='gram_ton'&&!/^(?:UQ|EQ)[A-Za-z0-9_-]{46}$/.test(details)){toast('Адрес Gram должен начинаться строго с UQ или EQ и содержать ровно 48 символов.');return;}b.disabled=true;b.textContent='Отправляем заявку…';try{await api('POST',{action:'request_withdrawal',amount_rub:amount,payout_method:method,payout_details:details},'');toast('Заявка на вывод отправлена.');await loadFinance();}catch(err){toast(err.message||'Не удалось отправить заявку.');b.disabled=false;b.textContent='Подать заявку на вывод';}});
  $('kdsMarketProfileLots').addEventListener('click',e=>{const b=e.target.closest('[data-profile-catalog-game]');if(b){openProfileCatalog(b.dataset.profileCatalogGame,b.dataset.profileCatalogCategory).catch(x=>toast(x.message));}});
  $('kdsMarketPublicProfileContent').addEventListener('click',e=>{const b=e.target.closest('[data-profile-catalog-game]');if(b){openProfileCatalog(b.dataset.profileCatalogGame,b.dataset.profileCatalogCategory).catch(x=>toast(x.message));}});
  $('kdsMarketProfileLots').addEventListener('click',async e=>{const edit=e.target.closest('[data-edit-my-lot]');if(edit){editLot(edit.dataset.editMyLot,edit);return;}const del=e.target.closest('[data-delete-my-lot]');if(del){deleteLot(del.dataset.deleteMyLot,del);return;}const b=e.target.closest('[data-listing-status]');if(b){const old=b.innerHTML;b.disabled=true;b.classList.add('kds-action-loading');b.innerHTML='<span class="kds-action-spinner"></span>Обновляем';try{await api('POST',{action:'set_listing_status',listing_id:b.dataset.listingId,status:b.dataset.listingStatus},'');await loadMine();toast('Статус объявления изменён');}catch(x){toast(x.message);b.disabled=false;b.classList.remove('kds-action-loading');b.innerHTML=old;}}});
@@ -2856,6 +2889,7 @@ async function manageReview(id,operation,button){const o=m.orders.find(x=>x.id==
  $('kdsChatFile').addEventListener('change',async e=>{let f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/')||f.size>6*1024*1024){toast('Изображение должно быть до 6 МБ.');e.target.value='';return;}f=await compressChatImage(f);const base64=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.readAsDataURL(f);});m.chatImage={mime:f.type,base64};$('kdsChatAttachments').hidden=false;$('kdsChatAttachments').textContent='Фото готово к отправке';});
  $('kdsMarketSupportChat').onclick=()=>goSupportFromMarket();
  document.addEventListener('click',async e=>{const open=e.target.closest('[data-open-withdrawals]');if(!open)return;e.preventDefault();if(window.__kdsTmaMode===true){const url='https://kadzistore.com/marketplace/finance';const webApp=window.Telegram?.WebApp;if(webApp?.openLink)webApp.openLink(url);else window.open(url,'_blank','noopener,noreferrer');return;}try{goPage('market');await bootstrap();showView('finance');await loadFinance();}catch(err){toast(err?.message||'Не удалось открыть финансы.');}});
+ document.addEventListener('click',e=>{const open=e.target.closest('#kdsTmaTopupWebsiteButton,[data-open-site-topup]');if(!open)return;e.preventDefault();if(window.__kdsTmaMode===true){const url='https://kadzistore.com/profile';const webApp=window.Telegram?.WebApp;if(webApp?.openLink)webApp.openLink(url);else window.open(url,'_blank','noopener,noreferrer');}});
  document.querySelectorAll('[data-go="market"]').forEach(b=>b.addEventListener('click',()=>{bootstrap().catch(()=>{});showView('home');}));
 document.querySelectorAll('[data-go="profile"]').forEach(b=>b.addEventListener('click',()=>{bootstrap().catch(e=>console.warn('KADZI profile identity:',e));}));document.querySelectorAll('[data-open-media-program]').forEach(b=>b.addEventListener('click',async()=>{goPage('market');try{await bootstrap();}catch(e){console.warn('Media program bootstrap failed',e);}showView('referrals');await loadReferralCard();}));document.querySelectorAll('[data-go="chats"]').forEach(b=>b.addEventListener('click',async event=>{if(window.__kdsTmaMode&&window.__kdsTmaGuest===true){event.stopPropagation();window.kdsStartTmaLogin?.('Войди в аккаунт KadziStore, чтобы открыть переписки.');return;}if(window.__kdsWebMode===true&&(!window.__kdsWebAuthenticated||!window.__kdsWebLegalAccepted)){event.stopPropagation();window.kdsStartWebLogin?.('Войди в аккаунт, чтобы открыть переписки с покупателями и продавцами.');return;}goPage('chats');await loadChatList();}));
 $('kdsChatList').addEventListener('click',event=>{if(event.target.closest('#kdsChatListRetry'))loadChatList();});
