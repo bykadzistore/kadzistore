@@ -65,9 +65,15 @@
         headers: { 'X-Telegram-Init-Data': initData }
       });
       const data = await response.json().catch(() => ({}));
-      if ((response.ok && data?.user?.id) || data?.privacy_update_required === true) {
+      if (response.ok && data?.user?.id) {
         window.kdsMarkTmaAuthenticated();
         return true;
+      }
+      if (data?.privacy_update_required === true) {
+        // A legal notice is a gate, not proof of an authenticated profile.
+        window.kdsDevicePrivacyPending = true;
+        setGuest(true);
+        return false;
       }
       return false;
     } catch (error) {
