@@ -135,7 +135,7 @@
 
   async function acceptLegal() {
     if (!$('kdsAuthLegal')?.checked) {
-      throw new Error('Поставь отметку, что принимаешь Политику конфиденциальности и Условия использования.');
+      throw new Error('Поставь отметку, что принимаешь Политику конфиденциальности и Пользовательское соглашение.');
     }
     const session = (await client.auth.getSession()).data?.session;
     if (!session?.access_token) throw new Error('Сессия входа истекла. Войди ещё раз.');
@@ -385,7 +385,7 @@
     if (!/^[A-Za-z0-9]{3,20}$/.test(username)) throw new Error('Никнейм: 3-20 символов, только латинские буквы и цифры.');
     if (password.length < 8) throw new Error('Пароль должен содержать минимум 8 символов.');
     if (password !== confirmPassword) throw new Error('Пароли не совпадают.');
-    if (!$('kdsAuthLegal')?.checked) throw new Error('Прими Политику конфиденциальности и Условия использования.');
+    if (!$('kdsAuthLegal')?.checked) throw new Error('Прими Политику конфиденциальности и Пользовательское соглашение.');
     if (!tg?.initData) throw new Error('Регистрация доступна при открытии Mini App через @kadzistore_bot.');
     const { data, error } = await client.auth.signUp({
       email: email.toLowerCase(), password,
