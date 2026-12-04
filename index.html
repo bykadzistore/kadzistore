@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- KADZI STORE TELEGRAM MINI APP V30: public statistics, Stars-only app top-ups, website-only withdrawals. -->
+<!-- KADZI STORE TELEGRAM MINI APP V31: public statistics, Stars-only app top-ups, website-only withdrawals. -->
 <!-- V29 base retained: linked Telegram sign-in, legal pages, marketplace and Stars payment flow. -->
 <!-- KADZI STORE V23: three compact card zones; seller panel half-width; six lots per page; product photos only in detail view -->
 <!-- KADZI STORE V21: compact one-column lot cards; fixed action/price overflow; removed empty product-letter placeholder; full seller details preserved; six listings per page -->
@@ -3665,4 +3665,29 @@ html.kds-tma #kdsMarketFinance .kds-market-note{display:none!important}
 html.kds-tma #kdsTmaBackInline{display:inline-flex;align-items:center;justify-content:center}
 html.kds-tma #kdsTmaBackInline[hidden]{display:none!important}
 </style>
+
+<style id="kds-v31-tma-wallet-only">
+/* Telegram Mini App: Stars checkout only. Other payment flows remain available on the website. */
+html.kds-tma #topupMethodHome,
+html.kds-tma #topupInfoView,
+html.kds-tma #topupPendingView,
+html.kds-tma #topupManualView { display:none !important; }
+html.kds-tma #topupStarsView[hidden] { display:none !important; }
+html.kds-tma #topupStarsView:not([hidden]) { display:block !important; }
+html.kds-tma #topupStarsView .kds-topup-back { display:none !important; }
+/* No withdrawal forms, payout methods, or submission controls inside Telegram. */
+html.kds-tma .kds-withdrawal-form,
+html.kds-tma [data-withdrawal-card],
+html.kds-tma [data-withdrawal-decision],
+html.kds-tma #kdsWithdrawalCryptoWrap,
+html.kds-tma #kdsWithdrawalSubmit,
+html.kds-tma #kdsWithdrawalsToggle,
+html.kds-tma [data-finance-filter="withdrawal"] { display:none !important; }
+html.kds-tma #kdsMarketWithdrawalPanel .kds-tma-withdrawal-cta { display:block !important; }
+html.kds-tma .kds-tma-withdrawal-cta .kds-profile-withdraw-open { display:flex !important; width:100%; }
+/* Other top-up methods are available through the website link only. */
+html.kds-tma #kdsTmaTopupWebsiteButton,
+html.kds-tma [data-open-site-topup] { display:flex !important; }
+</style>
+
 </body></html>
