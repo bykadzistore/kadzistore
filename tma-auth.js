@@ -17,6 +17,7 @@
   window.__kdsAuthSession = null;
   window.__kdsAuthProfile = null;
   window.__kdsTmaExistingTelegramSession = false;
+  document.documentElement.classList.add('kds-tma');
 
   function setGuest(guest) {
     window.__kdsTmaGuest = !!guest;
@@ -30,6 +31,8 @@
       button.style.display = guest ? '' : 'none';
     }
   }
+
+  window.kdsMarkTmaAuthenticated = () => { setGuest(false); window.__kdsTmaExistingTelegramSession = true; };
 
   function redirectToWebsite(mode = 'login') {
     const target = new URL(SITE_URL);
@@ -63,8 +66,7 @@
       });
       const data = await response.json().catch(() => ({}));
       if ((response.ok && data?.user?.id) || data?.privacy_update_required === true) {
-        setGuest(false);
-        window.__kdsTmaExistingTelegramSession = true;
+        window.kdsMarkTmaAuthenticated();
         return true;
       }
       return false;
